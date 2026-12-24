@@ -1,66 +1,81 @@
-# Saya plugins — agent guide
+# Saya plugins: agent guide
 
-Public distribution repo for Saya: generated plugin manifests for Cursor, Codex,
-and Claude Code, `.mcp.json`, MCP Registry `server.json`, and the secondary
-`saya-team-brain` usage-guide skill. The hero is inbound MCP: external agents
-connect to Saya's central remote endpoint to query a team's Saya brain.
+This public repo connects coding agents to Saya, a team's AI teammate in Slack,
+through one hosted MCP server. It holds the plugin manifests for Claude Code,
+Codex and Cursor, `.mcp.json`, the MCP Registry entry `server.json`, and one skill,
+`saya-team-brain`. The connection is the product here, and the skill is its guide.
 
 ## The one rule: generate, don't hand-edit
 
-`saya.config.ts` is the **single source of truth**. Every manifest, `.mcp.json`,
-`server.json`, and the README install block are emitted from it by
-`tooling/generate.ts`. Edit the config, then:
+`saya.config.ts` is the **single source of truth** for our words, the address and
+the version. `tooling/contract/saya-mcp.json` pins the names of the tools the
+server offers. `tooling/generate.ts` writes everything else from those two:
 
 ```sh
-pnpm generate     # rewrite all generated files
-pnpm verify       # check:generated + typecheck + test + build/help + MCP smoke
+pnpm generate     # write every generated file
+pnpm verify       # drift check, typecheck, tests and help, all offline
 ```
 
-Never hand-edit the generated files (`.mcp.json`, `.claude-plugin/*`,
-`.codex-plugin/*`, `.cursor-plugin/*`, `server.json`, the README
-`AUTO-GENERATED` block). CI runs `check:generated` and fails on drift.
+- **Generated, never edit:** `.mcp.json`, `.claude-plugin/*`, `.codex-plugin/*`,
+  `.cursor-plugin/*`, `server.json`, and the `AUTO-GENERATED` blocks in `README.md`.
+- **Written by hand:** the rest of `README.md`, `skills/`, this file.
+- **Sealed:** `docs/SOUL.md`. Only the owner edits it.
 
-## To add a client
+## Releasing
 
-Add its install steps to `installClients` in `tooling/generate.ts` and, if it
-needs a manifest, add the manifest builder to the `files` map. Regenerate.
+**Merging to `main` publishes.** Clients install from `main`, and there is no other
+release step.
 
-## Scope
+Claude Code keeps an installed plugin until its version changes. When you change a
+file that people install (`.mcp.json`, a manifest, `skills/` or `assets/`), raise
+`version` in `saya.config.ts` and `package.json` in the same change.
+`pnpm check:version origin/main` tells you when you forgot.
 
-- v0: central remote MCP metadata + 3 client manifests + `.mcp.json` +
-  `server.json` + one secondary usage-guide skill, generated.
-- Live origin: `https://mcp.saya.computer/mcp` (the custom domain; the older
-  workers.dev origin still answers, but no manifest names it).
+## What each check proves
 
-Positioning is **inbound MCP, not a skill pack**. Keep `saya-team-brain` as usage
-guidance; the MCP endpoint is the product surface. Keep readiness claims honest:
-`mcp.saya.computer/mcp` is live and returns real Convex-backed, trust-graded
-team knowledge for authenticated workspace members.
+| Command | Proves | Needs |
+| --- | --- | --- |
+| `pnpm verify` | The files are right and agree with each other | Nothing, works offline |
+| `pnpm check:clients` | Real Claude Code and Codex install the plugin and see the server and the skill | npm, never Saya |
+| `pnpm check:version` | A change to installed files has a new version | Git history |
+| `pnpm smoke` | The live address answers as Saya and offers sign-in | The live server |
 
-CLAUDE.md is a symlink to this file.
+Claim only what a check has shown. A signed-in answer from the real Saya is claimed
+only from a dated line in `docs/end-state/PROGRESS.md`.
+
+## Changing things
+
+- **A tool's wording:** edit it in `saya.config.ts`, then run `pnpm generate`.
+- **The tool list:** it follows the product. Change the contract file only from a
+  real tool list, and set `readAt` and `source` to say when and how you read it.
+  The generator stops when a tool has no wording or wording has no tool.
+- **A client:** add its steps to `installClients` in `tooling/clients.ts`, and its
+  manifest to `tooling/render.ts` if it needs one. Run the steps as printed before you
+  say they were checked.
+- **The skill:** keep every rule the tests look for. An agent cannot
+  guess any of them.
+
+## Never publish
+
+Never put a token, team content, or a path, commit or plan from a private
+repository in this repo.
 
 ## Platform posture
 
 tooling — saya plugins repo; no product runtime surface.
 
-## Companion plugin profile
+## Repository shape
 
-This repo intentionally uses the `agent-plugin-companion` profile rather than
-the full app-family turborepo profile. It is a public agent-facing distribution
-repo for Saya, so it owns generated plugin manifests, skills, MCP metadata, and
-install documentation — not product runtime surfaces.
-
-Required root contract for this profile:
+This repo uses the `agent-plugin-companion` profile, not the full app layout. It
+must keep:
 
 - `AGENTS.md` plus `CLAUDE.md -> AGENTS.md`
 - `README.md`, `LICENSE`, `package.json`, `pnpm-lock.yaml`, `tsconfig.json`,
   `.nvmrc`, `.gitignore`, `.github/workflows/verify.yml`
-- canonical config at `saya.config.ts`
-- generator and smoke tooling under `tooling/`
-- distributed skills under `skills/`
-- generated client adapters: `.mcp.json`, `server.json`, `.claude-plugin/`,
+- `saya.config.ts`, `tooling/` and `skills/`
+- the generated client files: `.mcp.json`, `server.json`, `.claude-plugin/`,
   `.codex-plugin/`, `.cursor-plugin/`
 
-Intentional omissions: `apps/`, `packages/`, `TESTING.md`, `knip.json`,
-`codecov.yml`, `biome.json`, `turbo.json`, `pnpm-workspace.yaml`, and `.npmrc`
-until the plugin pack grows into a workspace or needs private GitHub Packages.
+It leaves out on purpose: `apps/`, `packages/`, `TESTING.md`, `knip.json`,
+`codecov.yml`, `biome.json`, `turbo.json`, `pnpm-workspace.yaml` and `.npmrc`,
+until it grows into a workspace or needs a private package.
