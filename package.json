@@ -11,13 +11,6 @@
 		}
 	},
 	"description": "Saya Cursor, Codex, and Claude Code plugin manifests, the saya-team-brain usage skill, and central remote MCP wiring — generated from one canonical config.",
-	"keywords": [
-		"saya",
-		"mcp",
-		"team-memory",
-		"slack",
-		"agent-context"
-	],
 	"homepage": "https://saya.computer",
 	"license": "MIT",
 	"repository": {
@@ -25,17 +18,6 @@
 		"url": "https://github.com/creative-int/saya-plugins.git"
 	},
 	"type": "module",
-	"files": [
-		".claude-plugin",
-		".codex-plugin",
-		".cursor-plugin",
-		".mcp.json",
-		"server.json",
-		"LICENSE",
-		"README.md",
-		"assets/logo.png",
-		"skills"
-	],
 	"scripts": {
 		"generate": "node tooling/generate.ts",
 		"check:generated": "node tooling/generate.ts --check",
@@ -54,7 +36,7 @@
 	},
 	"packageManager": "pnpm@10.28.2",
 	"engines": {
-		"node": ">=22 <23",
+		"node": ">=22.18.0 <23 || >=24",
 		"pnpm": ">=10.28.2"
 	}
 }
