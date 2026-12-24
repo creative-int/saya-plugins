@@ -12,6 +12,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { saya } from "../saya.config.ts";
+import contract from "./contract/saya-mcp.json" with { type: "json" };
 import { render } from "./render.ts";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -19,8 +20,8 @@ const MANIFEST_FOLDERS = [".claude-plugin", ".codex-plugin", ".cursor-plugin"];
 
 const USAGE = `Usage: pnpm generate [--check]
 
-Writes the plugin manifests, .mcp.json, server.json and the install block of
-README.md from saya.config.ts.
+Writes the plugin manifests, .mcp.json, server.json and the generated blocks of
+README.md from saya.config.ts and tooling/contract/saya-mcp.json.
 
 Options:
   --check     write nothing; fail and name every file that is out of date
@@ -44,7 +45,7 @@ function run(flags: string[]) {
 			"README.md is missing. Restore it from git: only parts of it are generated.",
 		);
 	}
-	const files = render(saya, readme);
+	const files = render(saya, contract, readme);
 	const stale = Object.keys(files).filter((path) => read(path) !== files[path]);
 
 	if (flags.includes("--check")) {

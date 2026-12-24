@@ -4,12 +4,17 @@
 
 <h1 align="center">Saya plugins</h1>
 
+<!-- AUTO-GENERATED:TAGLINE START -->
+
+<p align="center">Before you guess, ask the team brain.</p>
+
+<!-- AUTO-GENERATED:TAGLINE END -->
+
 <p align="center"><strong>Plug any agent into your team's Saya.</strong></p>
 
 <p align="center">
-  Before you guess, ask the team brain. Saya exposes a central remote MCP
-  endpoint so external agents can query live, trust-graded team knowledge from
-  the workspace Saya already lives in.
+  Saya exposes a central remote MCP endpoint so external agents can query live,
+  trust-graded team knowledge from the workspace Saya already lives in.
 </p>
 
 <p align="center">
@@ -104,11 +109,29 @@ Saya exposes one central Streamable HTTP MCP server. Team identity and access
 come from per-team OAuth bearer auth plus workspace membership; never put tokens
 in repo files.
 
-| Tool | Scope | Purpose |
-| --- | --- | --- |
-| `saya_context` | `saya.context` | Read bounded workspace context: provenance-graded team knowledge, lifecycle status, trust grade, decisions, skills, and captured workspace memory. |
-| `saya_act` | `saya.act` | Save approved team memory through Saya's curated, idempotent, approval-first action path. |
-| `saya_status` | `saya.status` | Check live MCP readiness, tool availability, auth posture, and Convex bridge health. |
+<!-- AUTO-GENERATED:TOOLS START -->
+
+| Tool | What it gives you |
+| --- | --- |
+| `saya_context` | Ask what the team decided or knows. Answers come with their sources |
+| `saya_threads` | Recent conversation in public channels |
+| `saya_slack_read` | A public channel's details, pins, bookmarks, files and canvases |
+| `saya_memories` | The notes Saya keeps for the workspace |
+| `saya_skills` | The skills Saya can run |
+| `saya_automations` | Scheduled work: how often it runs, when next, and how it went last |
+| `saya_activity` | What Saya did lately, and how each run turned out |
+| `saya_status` | Whether Saya is working, or how one action or run turned out |
+| `saya_workspace` | Which Slack workspace is connected, and when it last synced |
+| `saya_status_line` | One line on what Saya is connected to and how fresh her knowledge is |
+| `saya_plugins` | The other tools the workspace has connected to Saya |
+| `saya_analytics` | The workspace in numbers: reach, saved notes, recent runs |
+| `saya_trust` | What was checked and what still needs review. Workspace operators only |
+| `saya_spend` | What Saya cost in a month. Workspace owners only |
+| `saya_act` | Save a note, run, create or edit a skill, or create or switch an automation. Needs Read and act, and a person approves each action |
+
+Tool names as of 2026-12-24. Taken from the product's own tool list, not read from the live server, and not yet compared with it.
+
+<!-- AUTO-GENERATED:TOOLS END -->
 
 ## Status / readiness
 

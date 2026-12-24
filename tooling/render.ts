@@ -1,14 +1,27 @@
 /**
- * Turns the config and the current README into the content of every generated
- * file. Pure: it reads and writes nothing itself.
+ * Turns the config, the tool contract and the current README into the content of
+ * every generated file. Pure: it reads and writes nothing itself.
  */
 import type { SayaConfig } from "../saya.config.ts";
+
+/** What tooling/contract/saya-mcp.json holds. */
+export interface Contract {
+	/** The date the names were taken, as YYYY-MM-DD. */
+	readAt: string;
+	/** Where they came from, and whether the live server confirmed them. */
+	source: string;
+	/** Name of every public tool. */
+	tools: string[];
+}
 
 /** Content by repo-relative path. Throws when there is something it cannot write correctly. */
 export function render(
 	saya: SayaConfig,
+	contract: Contract,
 	readme: string,
 ): Record<string, string> {
+	checkWording(saya.tools, contract.tools);
+
 	const plugin = {
 		name: saya.name,
 		version: saya.version,
@@ -84,11 +97,32 @@ export function render(
 			remotes: [{ type: "streamable-http", url: saya.mcp.url }],
 		}),
 
-		"README.md": fillBlocks(readme, { INSTALL: installSections(saya) }),
+		"README.md": fillBlocks(readme, {
+			TAGLINE: `<p align="center">${saya.tagline}</p>`,
+			INSTALL: installSections(saya),
+			TOOLS: toolTable(saya, contract),
+		}),
 	};
 }
 
 const json = (value: unknown) => `${JSON.stringify(value, null, "\t")}\n`;
+
+function checkWording(wording: Record<string, string>, tools: string[]) {
+	const missing = tools.filter((name) => !wording[name]);
+	const unknown = Object.keys(wording).filter((name) => !tools.includes(name));
+	const problems = [];
+	if (missing.length > 0) {
+		problems.push(
+			`saya.config.ts has no wording for ${missing.join(", ")}. Add it under "tools".`,
+		);
+	}
+	if (unknown.length > 0) {
+		problems.push(
+			`saya.config.ts describes ${unknown.join(", ")}, which is not in tooling/contract/saya-mcp.json. Correct the name or remove it.`,
+		);
+	}
+	if (problems.length > 0) throw new Error(problems.join("\n"));
+}
 
 /** The client config, for `.mcp.json` and the README alike. */
 function clientEntry(saya: SayaConfig): string {
@@ -151,6 +185,18 @@ function installSections(saya: SayaConfig): string {
 			].join("\n"),
 		)
 		.join("\n\n");
+}
+
+function toolTable(saya: SayaConfig, contract: Contract): string {
+	return [
+		"| Tool | What it gives you |",
+		"| --- | --- |",
+		...Object.entries(saya.tools).map(
+			([name, purpose]) => `| \`${name}\` | ${purpose} |`,
+		),
+		"",
+		`Tool names as of ${contract.readAt}. ${contract.source}`,
+	].join("\n");
 }
 
 /** Replaces what stands between each block's two markers and leaves the rest as it is. */

@@ -4,6 +4,7 @@
  */
 import { parseArgs } from "node:util";
 import { saya } from "../saya.config.ts";
+import contract from "./contract/saya-mcp.json" with { type: "json" };
 import { checkLive } from "./live-check.ts";
 
 const HELP = `Usage: pnpm smoke
@@ -36,8 +37,8 @@ async function main() {
 	console.log(`Checking ${saya.mcp.url}`);
 	await checkLive({
 		url: saya.mcp.url,
-		scopes: saya.tools.map((tool) => tool.scope),
-		tools: saya.tools.map((tool) => tool.name),
+		scopes: saya.mcp.scopes,
+		tools: contract.tools,
 		token,
 	});
 	console.log(

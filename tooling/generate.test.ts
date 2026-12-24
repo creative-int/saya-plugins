@@ -1,6 +1,6 @@
 /**
- * Holds the generator and what it writes: each manifest has what its client
- * reads, and a mistake writes nothing.
+ * Holds the generator and what it writes: the tool list matches the contract,
+ * each manifest has what its client reads, and a mistake writes nothing.
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -16,14 +16,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { pathToFileURL } from "node:url";
-import { saya } from "../saya.config.ts";
+import { saya, type SayaConfig } from "../saya.config.ts";
+import contract from "./contract/saya-mcp.json" with { type: "json" };
 import { render } from "./render.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
 const readme = read("README.md");
-const outputs = render(saya, readme);
+const outputs = render(saya, contract, readme);
 const output = (path: string) => JSON.parse(outputs[path] ?? "");
 
 /** A throwaway copy of everything the generator reads and writes. */
@@ -50,6 +51,45 @@ function node(...args: string[]) {
 
 const generate = (copy: string, ...flags: string[]) =>
 	node(join(copy, "tooling/generate.ts"), ...flags);
+
+// The tool list
+
+test("a tool without wording, or wording without a tool, stops the generator", () => {
+	const { saya_act: _, ...tools } = saya.tools;
+	assert.throws(
+		() => render({ ...saya, tools }, contract, readme),
+		/no wording for saya_act/,
+	);
+
+	const extra = { ...saya.tools, saya_made_up: "Nothing" };
+	assert.throws(
+		() => render({ ...saya, tools: extra }, contract, readme),
+		/saya_made_up, which is not in/,
+	);
+});
+
+test("the README table lists every tool, with the contract's date and source", () => {
+	const table = outputs["README.md"] ?? "";
+	for (const name of contract.tools) {
+		assert.ok(
+			table.includes(`| \`${name}\` | ${saya.tools[name]} |`),
+			`no row for ${name}`,
+		);
+	}
+	assert.ok(table.includes(contract.readAt), "no date");
+	assert.ok(table.includes(contract.source), "no source");
+});
+
+test("README and the skill name only tools the server has", () => {
+	for (const path of ["README.md", `skills/${saya.skill.name}/SKILL.md`]) {
+		const named = new Set(read(path).match(/\bsaya_\w+/g));
+		const unknown = [...named].filter((name) => !contract.tools.includes(name));
+		assert.ok(
+			unknown.length === 0,
+			`${path} names ${unknown.join(", ")}, not in the contract`,
+		);
+	}
+});
 
 // The manifests
 
@@ -118,17 +158,62 @@ test("server.json names the current schema and keeps the registry's limits", () 
 	]);
 });
 
+// The config
+
+/** The path of every single value in the config, such as ["mcp", "url"]. */
+function fieldPaths(value: unknown, path: string[] = []): string[][] {
+	if (typeof value !== "object" || value === null) return [path];
+	return Object.entries(value).flatMap(([key, child]) =>
+		fieldPaths(child, [...path, key]),
+	);
+}
+
+function withChangedField(path: string[]): SayaConfig {
+	const copy = structuredClone(saya);
+	const parent = path.slice(0, -1).reduce((node: any, key) => node[key], copy);
+	parent[path.at(-1) as string] += "x";
+	return copy;
+}
+
+test("every config field reaches a generated file, or has its own test here", () => {
+	const unprinted = fieldPaths(saya).filter((path) => {
+		const changed = render(withChangedField(path), contract, readme);
+		return JSON.stringify(changed) === JSON.stringify(outputs);
+	});
+	assert.deepEqual(
+		new Set(unprinted.map((path) => path.slice(0, 2).join("."))),
+		new Set(["mcp.scopes", "skill.name"]),
+	);
+});
+
+test("the scopes are the three the server offers", () => {
+	assert.deepEqual(saya.mcp.scopes, [
+		"saya.context",
+		"saya.act",
+		"saya.status",
+	]);
+});
+
+test("the skill in the config is the one in skills/", () => {
+	assert.match(
+		read(`skills/${saya.skill.name}/SKILL.md`),
+		new RegExp(`^name: ${saya.skill.name}$`, "m"),
+	);
+});
+
 // The command
 
 test("text is inserted as written, also when it looks like a replacement pattern", () => {
-	const name = "$& $1 $` $' $$";
-	const next = render({ ...saya, name }, readme)["README.md"];
-	assert.ok(next?.includes(`/plugin install ${name}@${name}\n`));
-	assert.equal(next?.length, readme.length + 2 * (name.length - 4));
+	const tagline = "$& $1 $` $' $$";
+	const next = render({ ...saya, tagline }, contract, readme)["README.md"];
+	assert.equal(
+		next,
+		outputs["README.md"]?.replace(saya.tagline, () => tagline),
+	);
 });
 
 test("each README block needs its two markers once and in order", () => {
-	for (const id of ["INSTALL"]) {
+	for (const id of ["TAGLINE", "INSTALL", "TOOLS"]) {
 		const start = `<!-- AUTO-GENERATED:${id} START -->`;
 		const end = `<!-- AUTO-GENERATED:${id} END -->`;
 		const broken = {
@@ -143,7 +228,7 @@ test("each README block needs its two markers once and in order", () => {
 		};
 		for (const [name, text] of Object.entries(broken)) {
 			assert.throws(
-				() => render(saya, text),
+				() => render(saya, contract, text),
 				new RegExp(`README.*${id}`),
 				`${id}: ${name}`,
 			);
@@ -209,7 +294,7 @@ test("--check names every stale and leftover file; generate repairs the stale on
 	const stale = Object.keys(outputs).filter((path) => path !== "README.md");
 	for (const path of stale) writeFileSync(join(copy, path), "stale");
 	rmSync(join(copy, ".codex-plugin"), { recursive: true });
-	writeFileSync(join(copy, "README.md"), readme.replace("### Codex", "stale"));
+	writeFileSync(join(copy, "README.md"), readme.replace(saya.tagline, "stale"));
 	writeFileSync(join(copy, leftover), "{}");
 
 	const { status, text } = generate(copy, "--check");

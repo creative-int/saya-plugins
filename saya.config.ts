@@ -3,7 +3,7 @@
  *
  * One config in — every client manifest out. Run `pnpm generate` to (re)emit
  * `.mcp.json`, the Cursor / Codex / Claude Code plugin manifests, the MCP
- * Registry `server.json`, and the README install block. Never hand-edit the
+ * Registry `server.json`, and the README's generated blocks. Never hand-edit the
  * generated files; edit this config and regenerate.
  */
 
@@ -13,7 +13,7 @@ export interface SayaConfig {
 	/** Human-facing name. */
 	displayName: string;
 	version: string;
-	/** Short marketing line. */
+	/** Short marketing line, printed under the README title. */
 	tagline: string;
 	/** One sentence for manifests and marketplace cards. The MCP Registry allows 100 characters. */
 	shortDescription: string;
@@ -37,19 +37,19 @@ export interface SayaConfig {
 		url: string;
 		/** Client config `type`. Claude Code drops a URL entry that has none. */
 		type: "http";
+		/** What a connection may ask for at sign-in. The live check compares them with the server. */
+		scopes: string[];
 	};
 	/** Reverse-DNS name for the official MCP Registry server.json. */
 	registryName: string;
-	tools: Array<{
-		name: "saya_context" | "saya_act" | "saya_status";
-		scope: "saya.context" | "saya.act" | "saya.status";
-		description: string;
-	}>;
+	/**
+	 * What each tool gives a person, in the order the README lists them. The names
+	 * must be the ones in `tooling/contract/saya-mcp.json`.
+	 */
+	tools: Record<string, string>;
 	skill: {
 		/** Secondary usage-guide skill directory under skills/. */
 		name: string;
-		/** Discovery aliases (e.g. "ask-team"). */
-		aliases: string[];
 	};
 }
 
@@ -83,31 +83,35 @@ export const saya: SayaConfig = {
 		id: "saya",
 		url: "https://mcp.saya.computer/mcp",
 		type: "http",
+		scopes: ["saya.context", "saya.act", "saya.status"],
 	},
 	registryName: "io.github.creative-int/saya",
-	tools: [
-		{
-			name: "saya_context",
-			scope: "saya.context",
-			description:
-				"Read bounded, workspace-scoped Saya context: provenance-graded team knowledge, lifecycle status, trust grade, decisions, skills, and captured workspace memory.",
-		},
-		{
-			name: "saya_act",
-			scope: "saya.act",
-			description:
-				"Save approved team memory through Saya's curated, idempotent, approval-first action path.",
-		},
-		{
-			name: "saya_status",
-			scope: "saya.status",
-			description:
-				"Check live Saya MCP readiness, tool availability, auth posture, and Convex bridge health.",
-		},
-	],
+	tools: {
+		saya_context:
+			"Ask what the team decided or knows. Answers come with their sources",
+		saya_threads: "Recent conversation in public channels",
+		saya_slack_read:
+			"A public channel's details, pins, bookmarks, files and canvases",
+		saya_memories: "The notes Saya keeps for the workspace",
+		saya_skills: "The skills Saya can run",
+		saya_automations:
+			"Scheduled work: how often it runs, when next, and how it went last",
+		saya_activity: "What Saya did lately, and how each run turned out",
+		saya_status: "Whether Saya is working, or how one action or run turned out",
+		saya_workspace:
+			"Which Slack workspace is connected, and when it last synced",
+		saya_status_line:
+			"One line on what Saya is connected to and how fresh her knowledge is",
+		saya_plugins: "The other tools the workspace has connected to Saya",
+		saya_analytics: "The workspace in numbers: reach, saved notes, recent runs",
+		saya_trust:
+			"What was checked and what still needs review. Workspace operators only",
+		saya_spend: "What Saya cost in a month. Workspace owners only",
+		saya_act:
+			"Save a note, run, create or edit a skill, or create or switch an automation. Needs Read and act, and a person approves each action",
+	},
 	skill: {
 		name: "saya-team-brain",
-		aliases: ["ask-team", "team-context"],
 	},
 };
 

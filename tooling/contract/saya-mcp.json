@@ -1,0 +1,21 @@
+{
+	"readAt": "2026-12-24",
+	"source": "Taken from the product's own tool list, not read from the live server, and not yet compared with it.",
+	"tools": [
+		"saya_context",
+		"saya_threads",
+		"saya_slack_read",
+		"saya_memories",
+		"saya_skills",
+		"saya_automations",
+		"saya_activity",
+		"saya_status",
+		"saya_workspace",
+		"saya_status_line",
+		"saya_plugins",
+		"saya_analytics",
+		"saya_trust",
+		"saya_spend",
+		"saya_act"
+	]
+}
