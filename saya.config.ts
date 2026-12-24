@@ -8,17 +8,19 @@
  */
 
 export interface SayaConfig {
-	/** Machine-facing id (plugin name, mcp server key). */
+	/** Machine-facing id of the plugin and of each client's marketplace. */
 	name: string;
 	/** Human-facing name. */
 	displayName: string;
 	version: string;
 	/** Short marketing line. */
 	tagline: string;
-	/** One-sentence description (manifests, marketplace cards). */
+	/** One sentence for manifests and marketplace cards. The MCP Registry allows 100 characters. */
 	shortDescription: string;
-	/** Paragraph for marketplace long-description surfaces. */
+	/** Paragraph for the plugin's page in Codex. */
 	longDescription: string;
+	/** First prompt that Codex offers. It must work on a new connection. */
+	defaultPrompt: string;
 	homepage: string;
 	repository: string;
 	license: string;
@@ -29,13 +31,12 @@ export interface SayaConfig {
 	/** Logo path, repo-relative. */
 	logo: string;
 	mcp: {
-		/** Server key used in `.mcp.json` and as the registry short name. */
+		/** Server key used in `.mcp.json`. */
 		id: string;
 		/** Remote Streamable HTTP MCP endpoint. */
 		url: string;
 		/** Client config `type`. Claude Code drops a URL entry that has none. */
 		type: "http";
-		transport: "streamable-http";
 	};
 	/** Reverse-DNS name for the official MCP Registry server.json. */
 	registryName: string;
@@ -44,9 +45,6 @@ export interface SayaConfig {
 		scope: "saya.context" | "saya.act" | "saya.status";
 		description: string;
 	}>;
-	readiness: {
-		status: string;
-	};
 	skill: {
 		/** Secondary usage-guide skill directory under skills/. */
 		name: string;
@@ -61,9 +59,11 @@ export const saya: SayaConfig = {
 	version: "0.1.1",
 	tagline: "Before you guess, ask the team brain.",
 	shortDescription:
-		"Connect agents to Saya's live, trust-graded team brain over remote MCP.",
+		"Let your agent ask Saya what your team decided, said and knows in Slack.",
 	longDescription:
-		"Saya lets an external agent ask the team brain before it guesses. The production MCP exposes a deliberately small live surface: `saya_context` returns workspace-scoped, provenance- and trust-graded team knowledge from Saya's Convex brain; `saya_act` provides the approval-first `save_memory` action path; and `saya_status` reports live MCP and Convex health. Access is per-team OAuth bearer auth plus workspace membership. The MCP origin is `https://mcp.saya.computer/mcp`.",
+		"Saya is your team's AI teammate in Slack. Connect her here and your agent can look up what your team decided, said and agreed before it guesses. It can also ask her to save a note, run a skill or schedule one, and a person approves each of those. You need a Slack workspace that has Saya and your own Saya account. You sign in as yourself and choose Read only or Read and act.",
+	defaultPrompt:
+		"Check that Saya is connected, then ask her what my team decided about a topic I give you.",
 	homepage: "https://saya.computer",
 	repository: "https://github.com/creative-int/saya-plugins",
 	license: "MIT",
@@ -83,7 +83,6 @@ export const saya: SayaConfig = {
 		id: "saya",
 		url: "https://mcp.saya.computer/mcp",
 		type: "http",
-		transport: "streamable-http",
 	},
 	registryName: "io.github.creative-int/saya",
 	tools: [
@@ -106,10 +105,6 @@ export const saya: SayaConfig = {
 				"Check live Saya MCP readiness, tool availability, auth posture, and Convex bridge health.",
 		},
 	],
-	readiness: {
-		status:
-			"Live prod: the MCP origin serves the real Convex-backed team brain. Authenticated saya_context queries return trust-graded workspace knowledge; saya_act is approval-first save_memory; saya_status reports live bridge health. It is served at the mcp.saya.computer custom domain.",
-	},
 	skill: {
 		name: "saya-team-brain",
 		aliases: ["ask-team", "team-context"],

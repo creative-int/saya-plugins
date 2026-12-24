@@ -32,8 +32,7 @@ Add Saya as a Streamable HTTP MCP server at the live origin. When your client pr
 	"mcpServers": {
 		"saya": {
 			"type": "http",
-			"url": "https://mcp.saya.computer/mcp",
-			"transport": "streamable-http"
+			"url": "https://mcp.saya.computer/mcp"
 		}
 	}
 }

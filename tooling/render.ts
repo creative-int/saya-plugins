@@ -9,25 +9,29 @@ export function render(
 	saya: SayaConfig,
 	readme: string,
 ): Record<string, string> {
+	const plugin = {
+		name: saya.name,
+		version: saya.version,
+		description: saya.shortDescription,
+		author: saya.owner,
+		homepage: saya.homepage,
+		repository: `${saya.repository}.git`,
+		license: saya.license,
+		keywords: saya.keywords,
+		skills: "./skills",
+		mcpServers: "./.mcp.json",
+	};
+
 	return {
 		".mcp.json": clientEntry(saya),
 
 		".claude-plugin/plugin.json": json({
-			name: saya.name,
-			version: saya.version,
-			description: saya.shortDescription,
-			author: saya.owner,
-			homepage: saya.homepage,
-			repository: `${saya.repository}.git`,
-			license: saya.license,
-			keywords: saya.keywords,
+			...plugin,
 			displayName: saya.displayName,
-			skills: "./skills",
-			mcpServers: "./.mcp.json",
-			metadata: pluginMetadata(saya),
 		}),
 		".claude-plugin/marketplace.json": json({
 			name: saya.name,
+			description: saya.shortDescription,
 			owner: saya.owner,
 			plugins: [
 				{
@@ -35,69 +39,49 @@ export function render(
 					displayName: saya.displayName,
 					source: "./",
 					description: saya.shortDescription,
-					metadata: pluginMetadata(saya),
 				},
 			],
 		}),
 
 		".codex-plugin/plugin.json": json({
-			name: saya.name,
-			version: saya.version,
-			description: saya.shortDescription,
-			author: saya.owner,
-			homepage: saya.homepage,
-			repository: `${saya.repository}.git`,
-			license: saya.license,
-			keywords: saya.keywords,
-			skills: "./skills",
-			mcpServers: "./.mcp.json",
+			...plugin,
 			interface: {
 				displayName: saya.displayName,
 				shortDescription: saya.shortDescription,
 				longDescription: saya.longDescription,
 				developerName: saya.owner.name,
 				category: saya.category,
+				websiteURL: saya.homepage,
+				defaultPrompt: [saya.defaultPrompt],
 				logo: saya.logo,
-				metadata: pluginMetadata(saya),
 			},
 		}),
 
 		".cursor-plugin/plugin.json": json({
-			name: saya.name,
-			version: saya.version,
-			description: saya.shortDescription,
-			author: saya.owner,
-			homepage: saya.homepage,
-			repository: `${saya.repository}.git`,
-			license: saya.license,
-			keywords: saya.keywords,
+			...plugin,
 			displayName: saya.displayName,
 			logo: saya.logo.replace("./", ""),
-			skills: "./skills",
-			mcpServers: "./.mcp.json",
-			metadata: pluginMetadata(saya),
 		}),
 		".cursor-plugin/marketplace.json": json({
 			name: saya.name,
 			owner: saya.owner,
-			metadata: {
-				description: saya.shortDescription,
-				...pluginMetadata(saya),
-			},
+			metadata: { description: saya.shortDescription },
 			plugins: [
 				{ name: saya.name, source: ".", description: saya.shortDescription },
 			],
 		}),
 
-		// Official MCP Registry server metadata (central remote Streamable HTTP).
+		// The MCP Registry's entry. Its word for the transport differs from the clients'.
 		"server.json": json({
 			$schema:
-				"https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+				"https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 			name: saya.registryName,
+			title: saya.displayName,
 			description: saya.shortDescription,
 			version: saya.version,
+			websiteUrl: saya.homepage,
 			repository: { url: saya.repository, source: "github" },
-			remotes: [{ type: saya.mcp.transport, url: saya.mcp.url }],
+			remotes: [{ type: "streamable-http", url: saya.mcp.url }],
 		}),
 
 		"README.md": fillBlocks(readme, { INSTALL: installSections(saya) }),
@@ -108,21 +92,8 @@ const json = (value: unknown) => `${JSON.stringify(value, null, "\t")}\n`;
 
 /** The client config, for `.mcp.json` and the README alike. */
 function clientEntry(saya: SayaConfig): string {
-	const { id, type, url, transport } = saya.mcp;
-	return json({ mcpServers: { [id]: { type, url, transport } } });
-}
-
-function pluginMetadata(saya: SayaConfig) {
-	return {
-		tools: saya.tools,
-		scopes: saya.tools.map((tool) => tool.scope),
-		readiness: saya.readiness.status,
-		mcp: {
-			id: saya.mcp.id,
-			url: saya.mcp.url,
-			transport: saya.mcp.transport,
-		},
-	};
+	const { id, type, url } = saya.mcp;
+	return json({ mcpServers: { [id]: { type, url } } });
 }
 
 function installSections(saya: SayaConfig): string {

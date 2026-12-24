@@ -1,6 +1,6 @@
 /**
- * Holds the generator: it fills the README exactly, refuses what it does not
- * understand, and a mistake writes nothing.
+ * Holds the generator and what it writes: each manifest has what its client
+ * reads, and a mistake writes nothing.
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -24,6 +24,7 @@ const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
 const readme = read("README.md");
 const outputs = render(saya, readme);
+const output = (path: string) => JSON.parse(outputs[path] ?? "");
 
 /** A throwaway copy of everything the generator reads and writes. */
 function copyRepo(t: TestContext): string {
@@ -49,6 +50,75 @@ function node(...args: string[]) {
 
 const generate = (copy: string, ...flags: string[]) =>
 	node(join(copy, "tooling/generate.ts"), ...flags);
+
+// The manifests
+
+test("the server entry is type and url wherever it is printed", () => {
+	const printed = [
+		read(".mcp.json"),
+		...[...readme.matchAll(/```json\n([\s\S]*?)```/g)].map(
+			(match) => match[1] ?? "",
+		),
+	];
+	assert.ok(printed.length > 1, "README prints no server entry");
+	for (const text of printed) {
+		assert.deepEqual(JSON.parse(text), {
+			mcpServers: {
+				saya: { type: "http", url: "https://mcp.saya.computer/mcp" },
+			},
+		});
+	}
+});
+
+test("no plugin manifest has a metadata block, which Cursor refuses", () => {
+	for (const client of ["claude", "codex", "cursor"]) {
+		assert.equal(
+			output(`.${client}-plugin/plugin.json`).metadata,
+			undefined,
+			client,
+		);
+	}
+});
+
+test("both marketplaces have a description where their client looks for it", () => {
+	assert.equal(
+		output(".claude-plugin/marketplace.json").description,
+		saya.shortDescription,
+	);
+	assert.deepEqual(output(".cursor-plugin/marketplace.json").metadata, {
+		description: saya.shortDescription,
+	});
+});
+
+test("Codex gets a website and a first prompt it accepts", () => {
+	const { websiteURL, defaultPrompt } = output(
+		".codex-plugin/plugin.json",
+	).interface;
+	assert.equal(websiteURL, saya.homepage);
+	assert.deepEqual(defaultPrompt, [saya.defaultPrompt]);
+	assert.ok(
+		saya.defaultPrompt.length <= 512,
+		"Codex drops a prompt over 512 characters",
+	);
+});
+
+test("server.json names the current schema and keeps the registry's limits", () => {
+	const server = output("server.json");
+	assert.match(server.$schema, /\/2025-12-11\/server\.schema\.json$/);
+	assert.match(server.name, /^[a-zA-Z0-9.-]+\/[a-zA-Z0-9._-]+$/);
+	assert.ok(server.name.length <= 200, "name is over 200 characters");
+	assert.ok(server.title.length <= 100, "title is over 100 characters");
+	assert.ok(
+		server.description.length <= 100,
+		"description is over 100 characters",
+	);
+	assert.equal(new URL(server.websiteUrl).protocol, "https:");
+	assert.deepEqual(server.remotes, [
+		{ type: "streamable-http", url: saya.mcp.url },
+	]);
+});
+
+// The command
 
 test("text is inserted as written, also when it looks like a replacement pattern", () => {
 	const name = "$& $1 $` $' $$";

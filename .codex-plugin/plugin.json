@@ -1,7 +1,7 @@
 {
 	"name": "saya",
 	"version": "0.1.1",
-	"description": "Connect agents to Saya's live, trust-graded team brain over remote MCP.",
+	"description": "Let your agent ask Saya what your team decided, said and knows in Slack.",
 	"author": {
 		"name": "creative-int",
 		"email": "support@saya.computer"
@@ -22,40 +22,14 @@
 	"mcpServers": "./.mcp.json",
 	"interface": {
 		"displayName": "Saya",
-		"shortDescription": "Connect agents to Saya's live, trust-graded team brain over remote MCP.",
-		"longDescription": "Saya lets an external agent ask the team brain before it guesses. The production MCP exposes a deliberately small live surface: `saya_context` returns workspace-scoped, provenance- and trust-graded team knowledge from Saya's Convex brain; `saya_act` provides the approval-first `save_memory` action path; and `saya_status` reports live MCP and Convex health. Access is per-team OAuth bearer auth plus workspace membership. The MCP origin is `https://mcp.saya.computer/mcp`.",
+		"shortDescription": "Let your agent ask Saya what your team decided, said and knows in Slack.",
+		"longDescription": "Saya is your team's AI teammate in Slack. Connect her here and your agent can look up what your team decided, said and agreed before it guesses. It can also ask her to save a note, run a skill or schedule one, and a person approves each of those. You need a Slack workspace that has Saya and your own Saya account. You sign in as yourself and choose Read only or Read and act.",
 		"developerName": "creative-int",
 		"category": "Productivity",
-		"logo": "./assets/logo.png",
-		"metadata": {
-			"tools": [
-				{
-					"name": "saya_context",
-					"scope": "saya.context",
-					"description": "Read bounded, workspace-scoped Saya context: provenance-graded team knowledge, lifecycle status, trust grade, decisions, skills, and captured workspace memory."
-				},
-				{
-					"name": "saya_act",
-					"scope": "saya.act",
-					"description": "Save approved team memory through Saya's curated, idempotent, approval-first action path."
-				},
-				{
-					"name": "saya_status",
-					"scope": "saya.status",
-					"description": "Check live Saya MCP readiness, tool availability, auth posture, and Convex bridge health."
-				}
-			],
-			"scopes": [
-				"saya.context",
-				"saya.act",
-				"saya.status"
-			],
-			"readiness": "Live prod: the MCP origin serves the real Convex-backed team brain. Authenticated saya_context queries return trust-graded workspace knowledge; saya_act is approval-first save_memory; saya_status reports live bridge health. It is served at the mcp.saya.computer custom domain.",
-			"mcp": {
-				"id": "saya",
-				"url": "https://mcp.saya.computer/mcp",
-				"transport": "streamable-http"
-			}
-		}
+		"websiteURL": "https://saya.computer",
+		"defaultPrompt": [
+			"Check that Saya is connected, then ask her what my team decided about a topic I give you."
+		],
+		"logo": "./assets/logo.png"
 	}
 }
