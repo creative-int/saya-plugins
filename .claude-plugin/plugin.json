@@ -1,6 +1,6 @@
 {
 	"name": "saya",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Connect agents to Saya's live, trust-graded team brain over remote MCP.",
 	"author": {
 		"name": "creative-int",

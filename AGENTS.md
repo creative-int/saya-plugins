@@ -13,7 +13,7 @@ connect to Saya's central remote endpoint to query a team's Saya brain.
 
 ```sh
 pnpm generate     # rewrite all generated files
-pnpm verify       # check:generated + typecheck + build/help + MCP smoke
+pnpm verify       # check:generated + typecheck + test + build/help + MCP smoke
 ```
 
 Never hand-edit the generated files (`.mcp.json`, `.claude-plugin/*`,

@@ -33,6 +33,8 @@ export interface SayaConfig {
 		id: string;
 		/** Remote Streamable HTTP MCP endpoint. */
 		url: string;
+		/** Client config `type`. Claude Code drops a URL entry that has none. */
+		type: "http";
 		transport: "streamable-http";
 	};
 	/** Reverse-DNS name for the official MCP Registry server.json. */
@@ -56,7 +58,7 @@ export interface SayaConfig {
 export const saya: SayaConfig = {
 	name: "saya",
 	displayName: "Saya",
-	version: "0.1.0",
+	version: "0.1.1",
 	tagline: "Before you guess, ask the team brain.",
 	shortDescription:
 		"Connect agents to Saya's live, trust-graded team brain over remote MCP.",
@@ -80,6 +82,7 @@ export const saya: SayaConfig = {
 	mcp: {
 		id: "saya",
 		url: "https://mcp.saya.computer/mcp",
+		type: "http",
 		transport: "streamable-http",
 	},
 	registryName: "io.github.creative-int/saya",

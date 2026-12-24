@@ -29,6 +29,8 @@ jobs:
         run: pnpm run check:generated
       - name: Typecheck
         run: pnpm run typecheck
+      - name: Test
+        run: pnpm run test
       - name: Build
         run: pnpm run build
       - name: Help
