@@ -3,6 +3,7 @@
  * every generated file. Pure: it reads and writes nothing itself.
  */
 import type { SayaConfig } from "../saya.config.ts";
+import { type InstallClient, installClients } from "./clients.ts";
 
 /** What tooling/contract/saya-mcp.json holds. */
 export interface Contract {
@@ -21,6 +22,7 @@ export function render(
 	readme: string,
 ): Record<string, string> {
 	checkWording(saya.tools, contract.tools);
+	const clients = installClients(saya, clientEntry(saya));
 
 	const plugin = {
 		name: saya.name,
@@ -99,8 +101,9 @@ export function render(
 
 		"README.md": fillBlocks(readme, {
 			TAGLINE: `<p align="center">${saya.tagline}</p>`,
-			INSTALL: installSections(saya),
+			INSTALL: installSections(clients),
 			TOOLS: toolTable(saya, contract),
+			REMOVE: removeSteps(clients),
 		}),
 	};
 }
@@ -130,61 +133,42 @@ function clientEntry(saya: SayaConfig): string {
 	return json({ mcpServers: { [id]: { type, url } } });
 }
 
-function installSections(saya: SayaConfig): string {
-	const slug = saya.repository.replace("https://github.com/", "");
-	const installClients = [
-		{
-			label: "Any MCP client (.mcp.json)",
-			blurb:
-				"Add Saya as a Streamable HTTP MCP server at the live origin. When your client prompts, complete browser OAuth for your team; the per-team bearer belongs in the client credential store, never in this repo.",
-			language: "json",
-			steps: [clientEntry(saya).trim()],
-		},
-		{
-			label: "Any agent (npx skills)",
-			blurb:
-				"Installs the secondary usage-guide skill for skill-aware agents. This teaches when to query Saya; the live MCP endpoint remains the product surface.",
-			language: "sh",
-			steps: [`npx skills add ${slug}`],
-		},
-		{
-			label: "Claude Code",
-			blurb:
-				"Add the marketplace, install the Saya plugin, then complete browser OAuth before the first team-brain query.",
-			language: "sh",
-			steps: [
-				`/plugin marketplace add ${slug}`,
-				`/plugin install ${saya.name}@${saya.name}`,
-			],
-		},
-		{
-			label: "Codex",
-			blurb:
-				"Add this repo as a Codex plugin marketplace, install from /plugins, then authenticate the MCP connection for your workspace.",
-			language: "sh",
-			steps: [`codex plugin marketplace add ${slug}`],
-		},
-		{
-			label: "Cursor",
-			blurb:
-				"Install Saya from the Cursor plugin marketplace, then authenticate the MCP connection for your workspace.",
-			language: "sh",
-			steps: [`Cursor -> Settings -> Plugins -> Add marketplace -> ${slug}`],
-		},
-	];
-	return installClients
-		.map(({ label, blurb, language, steps }) =>
-			[
-				`### ${label}`,
-				"",
-				blurb,
-				"",
-				`\`\`\`${language}`,
-				...steps,
-				"```",
-			].join("\n"),
+function installSections(clients: InstallClient[]): string {
+	return [
+		...clients.map(({ label, body }) => `### ${label}\n\n${body}`),
+		`### What has been checked\n\n${whatWasChecked(clients)}`,
+	].join("\n\n");
+}
+
+function whatWasChecked(clients: InstallClient[]): string {
+	const names = (list: InstallClient[]) =>
+		new Intl.ListFormat("en").format(
+			list.map(({ label, ranOn }) => (ranOn ? `${label} ${ranOn}` : label)),
+		);
+	const named = clients.filter(({ generic }) => !generic);
+	const ran = named.filter(({ ranOn }) => ranOn);
+	const untried = named.filter(({ ranOn }) => !ranOn);
+	const signedIn = named.filter(({ signedInOn }) => signedInOn);
+	return [
+		`We ran the install steps as printed with ${names(ran)}.`,
+		untried.length > 0 &&
+			`The steps for ${names(untried)} come from their documentation, and we have not tried them yet.`,
+		signedIn.length > 0
+			? `Signing in to the live Saya was checked with ${signedIn.map(({ label, signedInOn }) => `${label} on ${signedInOn}`).join(", ")}.`
+			: "We have not yet recorded a sign-in to the live Saya from any client.",
+	]
+		.filter(Boolean)
+		.join(" ");
+}
+
+function removeSteps(clients: InstallClient[]): string {
+	return clients
+		.flatMap(({ label, remove }) =>
+			remove
+				? `- **${label}:** ${remove.plugin.map((step) => `\`${step}\``).join(", then ")}.${remove.byHand ? ` If you added the server by hand, \`${remove.byHand}\`.` : ""}`
+				: [],
 		)
-		.join("\n\n");
+		.join("\n");
 }
 
 function toolTable(saya: SayaConfig, contract: Contract): string {

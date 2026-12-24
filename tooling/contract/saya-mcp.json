@@ -1,6 +1,6 @@
 {
 	"readAt": "2026-12-24",
-	"source": "Taken from the product's own tool list, not read from the live server, and not yet compared with it.",
+	"source": "They come from the product's own tool list and have not been compared with the live server yet.",
 	"tools": [
 		"saya_context",
 		"saya_threads",

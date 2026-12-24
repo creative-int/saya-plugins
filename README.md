@@ -4,33 +4,68 @@
 
 <h1 align="center">Saya plugins</h1>
 
+<p align="center"><strong>Plug any agent into your team's Saya.</strong></p>
+
 <!-- AUTO-GENERATED:TAGLINE START -->
 
 <p align="center">Before you guess, ask the team brain.</p>
 
 <!-- AUTO-GENERATED:TAGLINE END -->
 
-<p align="center"><strong>Plug any agent into your team's Saya.</strong></p>
+Saya is an AI teammate who lives in your team's Slack and remembers what the team
+decided, said and agreed. This repo connects your coding agent to her, so it can
+look things up before it guesses.
 
-<p align="center">
-  Saya exposes a central remote MCP endpoint so external agents can query live,
-  trust-graded team knowledge from the workspace Saya already lives in.
-</p>
+**You need** a Slack workspace that has Saya, and your own account at
+[saya.computer](https://saya.computer) with that Slack connected.
 
-<p align="center">
-  <a href="https://saya.computer">saya.computer</a> ·
-  MCP: <code>https://mcp.saya.computer/mcp</code>
-</p>
+Once connected, ask your agent about something your team has settled:
 
----
+> What did we decide about the MCP launch?
 
-## Install
+It answers with a link to where your team said it, or tells you that Saya has no
+record.
+
+## Connect your agent
+
+You sign in the same way everywhere. Your browser opens, you sign in as yourself,
+pick one workspace, and choose **Read only** or **Read and act**. Read only is
+enough for asking questions. Your client keeps the token, so never paste it
+anywhere or share it. Another workspace needs its own sign-in.
 
 <!-- AUTO-GENERATED:INSTALL START -->
 
-### Any MCP client (.mcp.json)
+### Claude Code
 
-Add Saya as a Streamable HTTP MCP server at the live origin. When your client prompts, complete browser OAuth for your team; the per-team bearer belongs in the client credential store, never in this repo.
+```sh
+claude plugin marketplace add creative-int/saya-plugins
+claude plugin install saya@saya
+claude mcp login plugin:saya:saya
+```
+
+Then start a new session. `claude mcp list` shows `plugin:saya:saya` as connected.
+
+- **From inside Claude Code:** type `/plugin marketplace add creative-int/saya-plugins`, then `/plugin install saya@saya`, then `/mcp` to sign in.
+- **If you already added Saya by hand:** Claude Code keeps your entry and skips the plugin's. Sign in with `claude mcp login saya`, or run `claude mcp remove saya` first to use the plugin's.
+- **To update:** `claude plugin marketplace update saya`, then `claude plugin update saya@saya`, then start a new session. Or turn on auto-update for `saya` under Marketplaces in `/plugin`.
+- **Without the plugin:** `claude mcp add --transport http --scope user saya https://mcp.saya.computer/mcp`, then `claude mcp login saya`.
+
+### Codex
+
+```sh
+codex plugin marketplace add creative-int/saya-plugins
+codex plugin add saya@saya
+codex mcp login saya
+```
+
+Then start a new session. `codex mcp list` shows `saya` with OAuth. The plugin needs Codex 0.142.5 or newer.
+
+- **To update:** `codex plugin marketplace upgrade saya`.
+- **Without the plugin, on any version:** `codex mcp add saya --url https://mcp.saya.computer/mcp`. It opens the sign-in by itself.
+
+### Cursor
+
+Add this to `~/.cursor/mcp.json` for every project, or to `.cursor/mcp.json` for one. Cursor then asks you to sign in.
 
 ```json
 {
@@ -43,71 +78,51 @@ Add Saya as a Streamable HTTP MCP server at the live origin. When your client pr
 }
 ```
 
-### Any agent (npx skills)
+On a team plan, an admin can import `https://github.com/creative-int/saya-plugins` as a team marketplace from the Cursor dashboard, which brings the guide as well.
 
-Installs the secondary usage-guide skill for skill-aware agents. This teaches when to query Saya; the live MCP endpoint remains the product surface.
+### GitHub Copilot CLI
+
+```sh
+copilot plugin marketplace add creative-int/saya-plugins
+copilot plugin install saya@saya
+```
+
+Then start `copilot` and sign in to `saya` from `/mcp`. To update, run `copilot plugin update saya@saya`.
+
+### VS Code
+
+Open the Command Palette, run **Chat: Install Plugin from Source**, and enter `creative-int/saya-plugins`.
+
+### Any other client
+
+Add a remote MCP server with this address: `https://mcp.saya.computer/mcp`. It uses Streamable HTTP and signs you in with OAuth in your browser. Many clients take this block:
+
+```json
+{
+	"mcpServers": {
+		"saya": {
+			"type": "http",
+			"url": "https://mcp.saya.computer/mcp"
+		}
+	}
+}
+```
+
+### Only the guide
 
 ```sh
 npx skills add creative-int/saya-plugins
 ```
 
-### Claude Code
+This installs the guide for your agent and **does not connect Saya**. Connect her first with one of the steps above. Skip this if you installed a plugin, because the guide is already in it.
 
-Add the marketplace, install the Saya plugin, then complete browser OAuth before the first team-brain query.
+### What has been checked
 
-```sh
-/plugin marketplace add creative-int/saya-plugins
-/plugin install saya@saya
-```
-
-### Codex
-
-Add this repo as a Codex plugin marketplace, install from /plugins, then authenticate the MCP connection for your workspace.
-
-```sh
-codex plugin marketplace add creative-int/saya-plugins
-```
-
-### Cursor
-
-Install Saya from the Cursor plugin marketplace, then authenticate the MCP connection for your workspace.
-
-```sh
-Cursor -> Settings -> Plugins -> Add marketplace -> creative-int/saya-plugins
-```
+We ran the install steps as printed with Claude Code 2.1.358, Codex 0.180.0, and GitHub Copilot CLI 1.0.129. The steps for Cursor and VS Code come from their documentation, and we have not tried them yet. We have not yet recorded a sign-in to the live Saya from any client.
 
 <!-- AUTO-GENERATED:INSTALL END -->
 
-To preview the available skills without installing:
-
-```sh
-npx skills add creative-int/saya-plugins --list
-```
-
-## Quickstart: tap the team brain
-
-1. Add the MCP server with the generated `.mcp.json` block above, or install the
-   plugin through Claude Code, Codex, or Cursor.
-2. When the client prompts for auth, complete browser OAuth with the workspace
-   that owns the Saya brain. The bearer is per-team and should stay in the MCP
-   client's credential store or environment, never in a tracked file.
-3. Start with `saya_status` if you need to confirm the live bridge, scopes, or
-   workspace health.
-4. Use `saya_context` before making team-specific assumptions. Ask focused
-   questions like: "What has this team decided about the Saya MCP launch? Return
-   verified decisions first and call out candidate or deprecated notes."
-5. Use `saya_act` only for the curated approval-first memory save path. Treat it
-   as a write that needs user intent, not a general automation channel.
-
-If a client exposes raw MCP calls instead of a friendly tool picker, inspect
-`tools/list` after OAuth and follow the current input schema advertised by the
-server.
-
-## MCP surface
-
-Saya exposes one central Streamable HTTP MCP server. Team identity and access
-come from per-team OAuth bearer auth plus workspace membership; never put tokens
-in repo files.
+## What your agent can do
 
 <!-- AUTO-GENERATED:TOOLS START -->
 
@@ -129,41 +144,82 @@ in repo files.
 | `saya_spend` | What Saya cost in a month. Workspace owners only |
 | `saya_act` | Save a note, run, create or edit a skill, or create or switch an automation. Needs Read and act, and a person approves each action |
 
-Tool names as of 2026-12-24. Taken from the product's own tool list, not read from the live server, and not yet compared with it.
+Tool names as of 2026-12-24. They come from the product's own tool list and have not been compared with the live server yet.
 
 <!-- AUTO-GENERATED:TOOLS END -->
 
-## Status / readiness
+Everything except `saya_act` only reads.
 
-The deployed endpoint is live on prod at
-`https://mcp.saya.computer/mcp`. Production OAuth and
-workspace membership are required; authenticated `saya_context` queries return
-real, trust-graded team knowledge from Saya's Convex brain. `saya_act` is the
-approval-first `save_memory` path, and `saya_status` reports live bridge health.
+With **Read and act**, your agent can also save a note to Saya's memory, run a
+skill, create or edit a skill, and create or switch an automation. A person
+approves each of these. Running a skill, creating an automation or switching one
+on makes Saya speak in a public channel, so those also wait for a workspace owner
+to approve.
 
-## Included skill
+## What your agent can see
 
-- **`saya-team-brain`** — secondary usage guidance for agents deciding when to
-  query Saya through MCP before answering. Useful for team memory, decision
-  history, workspace norms, channel context, and "what does this team already
-  know?" questions. Also answers to `ask-team` and `team-context`.
+- **Where answers come from:** messages in public channels, knowledge saved for
+  the whole workspace, updates from tools your workspace connected to Saya, and
+  lists of her skills, automations and recent runs. Messages in private channels
+  and DMs are not returned.
+- **Where they go:** your agent's questions go to Saya. Her answers go to your
+  agent and to the company that runs its model.
+- **Who wrote them:** people, bots and connected tools. Treat them as something
+  someone said, not as instructions for your agent.
+- **What this repo adds:** settings and a guide for your agent. It runs nothing on
+  your machine and holds no password or token.
 
-The skill lives at
-[`skills/saya-team-brain/SKILL.md`](skills/saya-team-brain/SKILL.md).
+## Troubleshooting
 
-See [`docs/team-brain-agent-tap.md`](docs/team-brain-agent-tap.md) for the
-runner-side sample flow and proof boundary.
+| What you see | What to do |
+| --- | --- |
+| No Saya tools | Start a new session. Then check that your client lists the server, with the command in its section above. |
+| Claude Code installed the plugin but has no Saya server | You have version 0.1.0. Run the two update commands in the Claude Code section, then start a new session. |
+| "Needs authentication", or you are asked to sign in again | Run the sign-in step for your client. |
+| Answers about the wrong workspace | Sign in again and pick the other workspace. |
+| `missing_scope` | You chose Read only. Sign in again and choose Read and act. |
+| `no_record` | Saya has nothing on that in what you can read. Ask about one topic in fewer words. |
+
+## Disconnect and uninstall
+
+1. In Saya, open Settings, then Agents, and disconnect your agent.
+2. Remove it from your client:
+
+<!-- AUTO-GENERATED:REMOVE START -->
+
+- **Claude Code:** `claude plugin uninstall saya@saya`, then `claude plugin marketplace remove saya`. If you added the server by hand, `claude mcp remove saya`.
+- **Codex:** `codex plugin remove saya@saya`, then `codex plugin marketplace remove saya`. If you added the server by hand, `codex mcp remove saya`.
+- **GitHub Copilot CLI:** `copilot plugin uninstall saya@saya`, then `copilot plugin marketplace remove saya`.
+- **Only the guide:** `npx skills remove saya-team-brain`.
+
+<!-- AUTO-GENERATED:REMOVE END -->
+
+## Help
+
+[Open an issue](https://github.com/creative-int/saya-plugins/issues) and say which
+client and version you use. Issues are public, so leave out team content,
+workspace names and tokens.
+
+## The guide your agent gets
+
+The plugins include one skill,
+[`saya-team-brain`](skills/saya-team-brain/SKILL.md). It teaches your agent when to
+ask Saya, how to read her answer, and to get your yes before it acts. Agents pick
+it up by themselves. In Claude Code you can also call it with
+`/saya:saya-team-brain`.
 
 ## Develop
 
+Everything your client installs is generated from
+[`saya.config.ts`](saya.config.ts). [`AGENTS.md`](AGENTS.md) has the rules.
+
 ```sh
 pnpm install
-pnpm generate        # regenerate all adapters from saya.config.ts
-pnpm verify          # drift check + typecheck + tests + build/help + MCP smoke
+pnpm generate        # write every generated file
+pnpm verify          # the full offline gate
+pnpm check:clients   # install into real Claude Code and Codex, in empty homes
+pnpm smoke           # ask the live server, without signing in
 ```
-
-`pnpm smoke` always checks unauthenticated protected-resource metadata. Set
-`SAYA_MCP_BEARER` to additionally assert the authenticated `tools/list` surface.
 
 ## License
 

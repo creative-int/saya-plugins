@@ -165,7 +165,7 @@ test("every config field reaches a generated file, or has its own test here", ()
 	});
 	assert.deepEqual(
 		new Set(unprinted.map((path) => path.slice(0, 2).join("."))),
-		new Set(["mcp.scopes", "skill.name"]),
+		new Set(["mcp.scopes"]),
 	);
 });
 
@@ -196,7 +196,7 @@ test("text is inserted as written, also when it looks like a replacement pattern
 });
 
 test("each README block needs its two markers once and in order", () => {
-	for (const id of ["TAGLINE", "INSTALL", "TOOLS"]) {
+	for (const id of ["TAGLINE", "INSTALL", "TOOLS", "REMOVE"]) {
 		const start = `<!-- AUTO-GENERATED:${id} START -->`;
 		const end = `<!-- AUTO-GENERATED:${id} END -->`;
 		const broken = {
