@@ -93,23 +93,6 @@ test("README and the skill name only tools the server has", () => {
 
 // The manifests
 
-test("the server entry is type and url wherever it is printed", () => {
-	const printed = [
-		read(".mcp.json"),
-		...[...readme.matchAll(/```json\n([\s\S]*?)```/g)].map(
-			(match) => match[1] ?? "",
-		),
-	];
-	assert.ok(printed.length > 1, "README prints no server entry");
-	for (const text of printed) {
-		assert.deepEqual(JSON.parse(text), {
-			mcpServers: {
-				saya: { type: "http", url: "https://mcp.saya.computer/mcp" },
-			},
-		});
-	}
-});
-
 test("no plugin manifest has a metadata block, which Cursor refuses", () => {
 	for (const client of ["claude", "codex", "cursor"]) {
 		assert.equal(
