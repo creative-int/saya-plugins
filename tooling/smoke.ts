@@ -1,148 +1,58 @@
 /**
- * Two-level smoke for the remote Saya MCP server.
- *
- * 1. Unauthenticated protected-resource metadata must be reachable.
- * 2. Authenticated tools/list is checked only when SAYA_MCP_BEARER or
- *    SAYA_MCP_TOKEN is present.
- *
- * This repo is public: never write bearer tokens to files.
+ * The live check: is Saya's MCP server up, and is it the one this repo
+ * describes? It needs the network, so it is not part of `pnpm verify`.
  */
+import { parseArgs } from "node:util";
 import { saya } from "../saya.config.ts";
+import { checkLive } from "./live-check.ts";
 
-const HELP = process.argv.includes("--help") || process.argv.includes("-h");
+const HELP = `Usage: pnpm smoke
 
-if (HELP) {
-	console.log(`Usage: pnpm smoke
+Checks ${saya.mcp.url} from outside: its metadata, that it
+turns away an unsigned call, and that it offers sign-in.
 
-Checks Saya's central remote MCP endpoint.
+It exits with 0 when all of that is right, and with 1 otherwise:
+  No answer     the server or the network is down; try again later
+  Wrong answer  the server and this repo disagree, so one of them has to change
+
+Options:
+  --help    show this help text
 
 Environment:
-  SAYA_MCP_BEARER  optional OAuth bearer for authenticated tools/list
-  SAYA_MCP_TOKEN   optional alias for SAYA_MCP_BEARER
-`);
-	process.exit(0);
-}
+  SAYA_MCP_BEARER  a member's access token; with it the tool names are compared too
+  SAYA_MCP_TOKEN   another name for SAYA_MCP_BEARER`;
 
-const endpoint = new URL(saya.mcp.url);
-const metadataUrl = new URL("/.well-known/oauth-protected-resource/mcp", endpoint);
-const token = process.env.SAYA_MCP_BEARER ?? process.env.SAYA_MCP_TOKEN;
-const expectedTools = saya.tools.map((tool) => tool.name).sort();
-const expectedScopes = saya.tools.map((tool) => tool.scope).sort();
-
-try {
-	await checkProtectedResourceMetadata();
-	await checkAuthenticatedToolSurface();
-} catch (error) {
-	console.error(`MCP smoke failed: ${(error as Error).message}`);
-	process.exit(1);
-}
-
-async function checkProtectedResourceMetadata() {
-	const res = await fetch(metadataUrl, {
-		headers: { accept: "application/json" },
-		signal: AbortSignal.timeout(8000),
+async function main() {
+	const { values } = parseArgs({
+		options: { help: { type: "boolean", short: "h" } },
 	});
+	if (values.help) {
+		console.log(HELP);
+		return;
+	}
+	const { SAYA_MCP_BEARER, SAYA_MCP_TOKEN } = process.env;
+	const token = (SAYA_MCP_BEARER || SAYA_MCP_TOKEN || "").trim();
 
-	if (res.status >= 500) {
-		throw new Error(`${metadataUrl.href} returned HTTP ${res.status}`);
-	}
-	if (res.status !== 200) {
-		throw new Error(
-			`${metadataUrl.href} returned HTTP ${res.status}; expected protected-resource metadata`,
-		);
-	}
-
-	const metadata = (await res.json()) as {
-		resource?: string;
-		scopes_supported?: string[];
-		bearer_methods_supported?: string[];
-	};
-	const scopes = [...(metadata.scopes_supported ?? [])].sort();
-	if (JSON.stringify(scopes) !== JSON.stringify(expectedScopes)) {
-		throw new Error(
-			`metadata scopes mismatch: expected ${expectedScopes.join(", ")}, got ${scopes.join(", ")}`,
-		);
-	}
-	if (!metadata.bearer_methods_supported?.includes("header")) {
-		throw new Error("metadata does not advertise header bearer auth");
-	}
-
+	console.log(`Checking ${saya.mcp.url}`);
+	await checkLive({
+		url: saya.mcp.url,
+		scopes: saya.tools.map((tool) => tool.scope),
+		tools: saya.tools.map((tool) => tool.name),
+		token,
+	});
 	console.log(
-		`MCP metadata reachable: ${metadataUrl.href} (${metadata.resource ?? "resource unknown"})`,
+		"Right: its metadata, its answer to an unsigned call, its way to sign in.",
+	);
+	console.log(
+		token
+			? "Right: its tools are the ones this repo lists."
+			: "Not checked: its tools, which only a signed-in member can list.",
 	);
 }
 
-async function checkAuthenticatedToolSurface() {
-	if (!token) {
-		console.log(
-			"Authenticated tools/list skipped: set SAYA_MCP_BEARER to check the live tool surface.",
-		);
-		return;
-	}
-
-	const initialized = await postMcp("initialize", {
-		protocolVersion: "2025-06-18",
-		capabilities: {},
-		clientInfo: { name: "saya-plugins-smoke", version: saya.version },
-	});
-	if (initialized.status < 200 || initialized.status >= 300) {
-		throw new Error(
-			`authenticated initialize returned HTTP ${initialized.status}: ${initialized.preview}`,
-		);
-	}
-
-	const listed = await postMcp("tools/list");
-	if (listed.status < 200 || listed.status >= 300) {
-		throw new Error(
-			`authenticated tools/list returned HTTP ${listed.status}: ${listed.preview}`,
-		);
-	}
-
-	const tools =
-		(listed.payload as { result?: { tools?: Array<{ name?: string }> } }).result
-			?.tools ?? [];
-	const names = tools.map((tool) => tool.name).filter(Boolean).sort();
-	if (JSON.stringify(names) !== JSON.stringify(expectedTools)) {
-		throw new Error(
-			`tools/list mismatch: expected ${expectedTools.join(", ")}, got ${names.join(", ")}`,
-		);
-	}
-
-	console.log(`Authenticated tool surface OK: ${names.join(", ")}`);
-}
-
-async function postMcp(method: string, params?: unknown) {
-	const res = await fetch(endpoint, {
-		method: "POST",
-		headers: {
-			"content-type": "application/json",
-			accept: "application/json, text/event-stream",
-			authorization: `Bearer ${token}`,
-		},
-		body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-		signal: AbortSignal.timeout(8000),
-	});
-	const text = await res.text();
-	return {
-		status: res.status,
-		payload: parseMcpPayload(text),
-		preview: text.slice(0, 240),
-	};
-}
-
-function parseMcpPayload(text: string): unknown {
-	const trimmed = text.trim();
-	if (!trimmed) return {};
-	try {
-		return JSON.parse(trimmed);
-	} catch {
-		const dataLines = trimmed
-			.split(/\r?\n/)
-			.filter((line) => line.startsWith("data:"))
-			.map((line) => line.slice("data:".length).trim())
-			.filter((line) => line && line !== "[DONE]");
-		const last = dataLines.at(-1);
-		if (!last) return {};
-		return JSON.parse(last);
-	}
+try {
+	await main();
+} catch (error) {
+	console.error((error as Error).message);
+	process.exitCode = 1;
 }
