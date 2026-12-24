@@ -1,0 +1,2259 @@
+{
+ "schemaVersion": 1,
+ "repo": "saya-plugins",
+ "dimensions": [
+  {
+   "id": "product-truth",
+   "ten": "Every tool, limit and sign-in statement in README, the skill and the manifests matches one pinned contract, a check fails when one does not, and that contract has been compared with the live server on the date it states.",
+   "before": 3,
+   "beforeEvidence": [
+    "README and five manifests describe three tools and one action; the product serves more",
+    "The suggested question carries instructions the tool does not take"
+   ],
+   "after": null,
+   "afterEvidence": []
+  },
+  {
+   "id": "correctness",
+   "ten": "The generator writes exactly what the config says, literally, or refuses; it never damages a file.",
+   "before": 5,
+   "beforeEvidence": [
+    "Hand edits to generated files are caught",
+    "$& in a text corrupts README; a mistyped --check writes files"
+   ],
+   "after": null,
+   "afterEvidence": []
+  },
+  {
+   "id": "security-privacy",
+   "ten": "No secret in the repo or in any output, the live check talks to one origin, agents are told how to treat team content, and there is a private way to report a problem.",
+   "before": 5,
+   "beforeEvidence": [
+    "No credential found in the tree",
+    "The skill has no rule about instructions inside returned text or about public places"
+   ],
+   "after": null,
+   "afterEvidence": []
+  },
+  {
+   "id": "test-confidence",
+   "ten": "pnpm verify runs offline from a clean checkout, every breakage listed in SAYAP-016 turns it red, and real clients are asked on every change.",
+   "before": 3,
+   "beforeEvidence": [
+    "13 of the 15 breakages listed in SAYAP-016 stay green at e32292e",
+    "No check runs a client"
+   ],
+   "after": null,
+   "afterEvidence": []
+  },
+  {
+   "id": "architecture",
+   "ten": "One source for each fact, no field or file without a reader.",
+   "before": 6,
+   "beforeEvidence": [
+    "One config generates every manifest",
+    "A metadata block no client reads is repeated five times"
+   ],
+   "after": null,
+   "afterEvidence": []
+  },
+  {
+   "id": "install-experience",
+   "ten": "A stranger with a Saya workspace gets from README to a first answer in every client it names, and updates reach them.",
+   "before": 2,
+   "beforeEvidence": [
+    "Claude Code installs no server at c6676da",
+    "Codex's printed command installs no plugin; Cursor's is a menu path"
+   ],
+   "after": null,
+   "afterEvidence": []
+  },
+  {
+   "id": "agent-guidance",
+   "ten": "An agent given only the skill asks well, reads the answer rightly, acts with consent and copes when Saya is absent.",
+   "before": 3,
+   "beforeEvidence": [
+    "The skill omits no_record, citations, the approval steps and the disconnected case"
+   ],
+   "after": null,
+   "afterEvidence": []
+  },
+  {
+   "id": "operations",
+   "ten": "Every change runs a required, bounded CI job, a shipped change always has a new version, and publishing steps are written down.",
+   "before": 3,
+   "beforeEvidence": [
+    "main has no required check; c6676da has no run",
+    "Shipped files changed twice under one version"
+   ],
+   "after": null,
+   "afterEvidence": []
+  },
+  {
+   "id": "documentation",
+   "ten": "Every document is true, says a thing once and is written for the person who reads it.",
+   "before": 4,
+   "beforeEvidence": [
+    "README never mentions Slack",
+    "The runner doc repeats README's errors"
+   ],
+   "after": null,
+   "afterEvidence": []
+  },
+  {
+   "id": "alignment",
+   "ten": "The repo agrees with the product and its companion repos where it matters, and open threads have an answer.",
+   "before": 6,
+   "beforeEvidence": [
+    "The endpoint and scopes agree with the product",
+    "A draft pull request has been open since July"
+   ],
+   "after": null,
+   "afterEvidence": []
+  }
+ ],
+ "items": [
+  {
+   "id": "SAYAP-001",
+   "title": "Claude Code loads the Saya server after an install",
+   "dimension": "install-experience",
+   "area": ".mcp.json",
+   "problem": "On main at c6676da the plugin installs without an error in Claude Code and brings no MCP server, because the server entry has a url and no type.",
+   "evidence": [
+    "c6676da .mcp.json has no type",
+    "claude plugin validate 2.1.358 exits 1: the entry is dropped at load",
+    "With the version unchanged, claude plugin update answers 'already at the latest version', so installed copies would never get a fix"
+   ],
+   "endState": "Claude Code lists the server after a normal install, and an installed copy receives the fix when the person updates.",
+   "steps": [
+    "Emit type http from saya.config.ts",
+    "Bump the version",
+    "Fail the tests when a URL entry has no type"
+   ],
+   "paths": [
+    ".mcp.json",
+    "saya.config.ts",
+    "tooling/generate.ts",
+    "tooling/mcp-config.test.ts"
+   ],
+   "dependsOn": [],
+   "priority": "P0",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "After marketplace add and install in an empty home, Claude Code lists plugin:saya:saya as an http server at https://mcp.saya.computer/mcp",
+     "proof": "e2e",
+     "check": "In a throwaway HOME and CLAUDE_CONFIG_DIR: claude plugin marketplace add <checkout>; claude plugin install saya@saya; claude mcp get plugin:saya:saya",
+     "expect": "Type: http and the URL; a refused connection is expected where the host is blocked",
+     "counterexample": "The same steps at c6676da answer 'No MCP server named'"
+    },
+    {
+     "id": "A2",
+     "statement": "A copy installed at c6676da gets the server after updating",
+     "proof": "e2e",
+     "check": "Install c6676da through a git marketplace, move that remote to the fix, then claude plugin marketplace update saya and claude plugin update saya@saya",
+     "expect": "updated from 0.1.0; claude mcp get lists the server",
+     "counterexample": "The same steps with the version left at 0.1.0 change nothing"
+    },
+    {
+     "id": "A3",
+     "statement": "The tests fail when the type is removed from the generator",
+     "proof": "unit",
+     "check": "Delete the type line from the generator in a copy, run node tooling/generate.ts, then pnpm test",
+     "expect": "exit 1, naming .mcp.json and the README config",
+     "counterexample": "c6676da's shape"
+    }
+   ],
+   "status": "built",
+   "receipts": [],
+   "builtBy": "maintainer",
+   "note": "Built as e32292e and pushed to the working branch. SAYAP-047 is the step that brings it to people."
+  },
+  {
+   "id": "SAYAP-002",
+   "title": "The question we tell people to ask is one Saya can answer",
+   "dimension": "product-truth",
+   "area": "README.md",
+   "problem": "README and the runner doc suggest a question with ranking instructions attached ('Return verified decisions first and call out candidate or deprecated notes'). saya_context takes a question or a topic. It does not take instructions about order or format. Two shorter samples name no topic at all.",
+   "evidence": [
+    "README.md:92",
+    "README.md:125",
+    "docs/team-brain-agent-tap.md:20",
+    "skills/saya-team-brain/SKILL.md:37",
+    "skills/saya-team-brain/SKILL.md:62"
+   ],
+   "endState": "Every sample is one short question about one topic. Sorting by trust happens after the answer arrives.",
+   "steps": [
+    "Replace the samples",
+    "Tell agents to ask for the topic and read the grades afterwards",
+    "Test the samples"
+   ],
+   "paths": [
+    "README.md",
+    "skills/saya-team-brain/SKILL.md",
+    "saya.config.ts"
+   ],
+   "dependsOn": [],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "Every sample question in README and the skill names a topic and carries no ranking or formatting instructions",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- README.md, and pnpm test again",
+     "expect": "exit 0; then exit 1, with a failing test that names what is missing",
+     "counterexample": "Put c6676da's README question back: the test fails"
+    },
+    {
+     "id": "A2",
+     "statement": "A member who asks the README's sample about something their team decided gets an answer",
+     "proof": "live",
+     "check": "Signed in, ask saya_context the README sample with a real topic",
+     "expect": "status found, with at least one citation"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-003",
+   "title": "The tool list comes from one pinned contract",
+   "dimension": "architecture",
+   "area": "tooling/contract",
+   "problem": "Tool names are typed by hand in saya.config.ts and nothing compares them with what the product serves, so the list went out of date without any check noticing.",
+   "evidence": [
+    "saya.config.ts:43-44 allows three names",
+    "tooling/smoke.ts compares tool names only when given a token"
+   ],
+   "endState": "One small file records the names of the public tools, with the date and how they were read. The README table is generated from it, and naming a tool that is not in it fails.",
+   "steps": [
+    "Add the contract file: tool names, date and source, nothing else",
+    "Write our own one-line wording per tool in saya.config.ts, typed over the contract",
+    "Generate the README table; refuse a tool with no wording and wording with no tool"
+   ],
+   "paths": [
+    "tooling/contract/**",
+    "saya.config.ts",
+    "tooling/generate.ts",
+    "README.md"
+   ],
+   "dependsOn": [
+    "SAYAP-017"
+   ],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "A tool without wording, or wording without a tool, stops the generator",
+     "proof": "unit",
+     "check": "In a copy, remove one tool from the contract, then from the wording; run node tooling/generate.ts --check each time",
+     "expect": "non-zero both times, naming the tool",
+     "counterexample": "A generator that copies names from the config accepts both"
+    },
+    {
+     "id": "A2",
+     "statement": "A made-up tool name in README or the skill fails the tests",
+     "proof": "unit",
+     "check": "In a copy, write saya_made_up into README.md, then into SKILL.md; pnpm test each time",
+     "expect": "exit 1 both times, naming saya_made_up",
+     "counterexample": "e32292e: both stay green"
+    },
+    {
+     "id": "A3",
+     "statement": "The contract file says how it was read and holds no private detail",
+     "proof": "static",
+     "check": "Read tooling/contract/saya-mcp.json",
+     "expect": "It has readAt and a source line that says it was not read from the live server; no path, commit id or host name"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-004",
+   "title": "Every surface describes the tools a member really has",
+   "dimension": "product-truth",
+   "area": "README.md",
+   "problem": "README, the skill, the runner doc and five manifests describe three tools and an action tool that only saves memory. Members have more tools than that, and some actions make Saya speak in Slack, which a person needs to know before approving one.",
+   "evidence": [
+    "README.md:102-112",
+    "skills/saya-team-brain/SKILL.md:49-57",
+    "saya.config.ts:91-110",
+    "Compared with the product's own tool list on 2026-12-24; not yet read from the live server (A3)"
+   ],
+   "endState": "README lists every tool in the contract. It says what actions can do, that every action needs approval, that running a skill or creating or switching on an automation makes Saya speak in a public channel after a workspace owner approves, and that saya_spend is for workspace owners. Under the table README gives the contract's date and says whether the list has been read from the live server. The skill has a short chooser: what the team decided or knows, saya_context; recent public-channel conversation, saya_threads; which skills and automations exist, saya_skills and saya_automations; what Saya did lately, saya_activity; how one action or run turned out, saya_status with its id.",
+   "steps": [
+    "Generate the table from SAYAP-003",
+    "Add a short section on what an agent can do and what a person approves",
+    "Describe saya_status as health and progress, not granted scopes; skills are listed by saya_skills, not saya_context",
+    "Let the table be the only list, so there is no count to keep right by hand"
+   ],
+   "paths": [
+    "README.md",
+    "saya.config.ts",
+    "tooling/generate.ts",
+    "skills/saya-team-brain/SKILL.md"
+   ],
+   "dependsOn": [
+    "SAYAP-003"
+   ],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "README names every tool in the contract",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- README.md, and pnpm test again",
+     "expect": "exit 0; then exit 1, with a failing test that names what is missing",
+     "counterexample": "Delete one row from the generated table: check:generated and the test fail"
+    },
+    {
+     "id": "A2",
+     "statement": "README and the skill both say which actions make Saya speak and who must approve",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy, put back e32292e's README.md, and separately its skills/saya-team-brain/SKILL.md, and run pnpm test each time",
+     "expect": "exit 0; then exit 1 both times",
+     "counterexample": "e32292e has neither sentence"
+    },
+    {
+     "id": "A3",
+     "statement": "The live server lists the same tools",
+     "proof": "live",
+     "check": "From a network that reaches the host: pnpm smoke, then list the tools in a signed-in client",
+     "expect": "The names equal tooling/contract/saya-mcp.json"
+    },
+    {
+     "id": "A4",
+     "statement": "The skill's chooser names those tools, and each is in the contract",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- skills/saya-team-brain/SKILL.md, and pnpm test again",
+     "expect": "exit 0; then exit 1",
+     "counterexample": "e32292e's skill names three tools"
+    },
+    {
+     "id": "A5",
+     "statement": "README prints the contract's date and source from the file",
+     "proof": "unit",
+     "check": "In a copy, change readAt in tooling/contract/saya-mcp.json, then node tooling/generate.ts --check",
+     "expect": "exit 1, naming README.md",
+     "counterexample": "A date typed by hand stays the same and passes"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-005",
+   "title": "The skill tells an agent how to save or act without surprising anyone",
+   "dimension": "agent-guidance",
+   "area": "skills/saya-team-brain",
+   "problem": "The skill calls saya_act approval-first and stops there. An agent is not told to send a key, to send the statement it wants saved, to show the person what it will write, or that some actions ask a workspace owner on the first call.",
+   "evidence": [
+    "skills/saya-team-brain/SKILL.md:46-47",
+    "skills/saya-team-brain/SKILL.md:54",
+    "skills/saya-team-brain/SKILL.md:68-70"
+   ],
+   "endState": "The skill gives one short procedure: send an idempotencyKey with every action; for a memory always send statement and a kind, leave scope unset, and tell the person the note is for the whole workspace; never put a password, token or private message in any field; show the person the full write in plain words and get a yes first; for an action that makes Saya speak, get that yes before the first call, because that call asks a workspace owner; an owner's approval does not run the action by itself, so follow the reply to finish it before the time it gives; then check the result with saya_status before saying it is done.",
+   "steps": [
+    "Write the procedure",
+    "Test that each rule is present"
+   ],
+   "paths": [
+    "skills/saya-team-brain/SKILL.md"
+   ],
+   "dependsOn": [],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "Each rule of the procedure is in SKILL.md",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- skills/saya-team-brain/SKILL.md, and pnpm test again",
+     "expect": "exit 0; then exit 1, with a failing test that names what is missing",
+     "counterexample": "Delete any one rule in a copy: the test fails and names it"
+    },
+    {
+     "id": "A2",
+     "statement": "A reader given only SKILL.md plans a memory save and a scheduled skill in the order above",
+     "proof": "visual",
+     "check": "Give an agent SKILL.md and nothing else; ask for the call sequence for each; compare with the end state. Use three fresh readers who did not write the text, and keep their answers in the receipt",
+     "expect": "All three: both plans show the write and get a yes before any call that asks an owner",
+     "counterexample": "The same questions with e32292e's file; if nothing goes wrong there, the question is too easy and must change"
+    },
+    {
+     "id": "A3",
+     "statement": "One memory is saved in a test workspace by following the skill",
+     "proof": "live",
+     "check": "A signed-in member follows the skill once",
+     "expect": "saya_status resolves the returned id"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-006",
+   "title": "The contract lists tool arguments as the live server gives them",
+   "dimension": "agent-guidance",
+   "area": "tooling/contract",
+   "problem": "The pinned contract holds tool names only. Arguments have not been read from the live server.",
+   "evidence": [
+    "tooling/contract/saya-mcp.json, once SAYAP-003 lands"
+   ],
+   "endState": "The contract lists each tool with its argument names, and a test fails when the skill names an argument that is not in it.",
+   "steps": [
+    "Save a signed-in client's tool list",
+    "Keep the tool and argument names only, and regenerate"
+   ],
+   "paths": [
+    "tooling/contract/saya-mcp.json",
+    "tooling/repo.test.ts"
+   ],
+   "dependsOn": [
+    "SAYAP-003"
+   ],
+   "priority": "P2",
+   "lane": "live-key",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The contract equals the live list",
+     "proof": "live",
+     "check": "Compare a signed-in client's tools/list with the file",
+     "expect": "No difference in tool or argument names"
+    }
+   ],
+   "status": "open",
+   "receipts": [],
+   "note": "Waits for the live server's tools/list. Owed: a workspace member connects a client, saves the tool list without any token or team content, and sends it to the maintainers directly, not through an issue. Only names are committed."
+  },
+  {
+   "id": "SAYAP-007",
+   "title": "The skill explains the answer an agent gets back",
+   "dimension": "agent-guidance",
+   "area": "skills/saya-team-brain",
+   "problem": "The skill never mentions no_record, background, citations or permalinks. Its trust table treats two separate fields as one, leaves out a grade that is returned, and explains two that saya_context does not return.",
+   "evidence": [
+    "skills/saya-team-brain/SKILL.md:70-81"
+   ],
+   "endState": "The skill says how to read found and no_record, what to do for each no_record reason, that background is never the answer, to cite the permalink, that results are ordered by relevance and not by trust, and what human_verified, passively_verified and agent_unreviewed mean. It says other results carry no grade.",
+   "steps": [
+    "Replace the trust table with one section on reading the answer",
+    "Say what a failed read means and to read its reason"
+   ],
+   "paths": [
+    "skills/saya-team-brain/SKILL.md"
+   ],
+   "dependsOn": [],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The skill covers no_record and its two reasons, background, citation, permalink and the three grades",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- skills/saya-team-brain/SKILL.md, and pnpm test again",
+     "expect": "exit 0; then exit 1, with a failing test that names what is missing",
+     "counterexample": "e32292e's SKILL.md fails it: no_record and passively_verified are absent"
+    },
+    {
+     "id": "A2",
+     "statement": "A reader given only SKILL.md and a no_record reply with two background items reports no record",
+     "proof": "visual",
+     "check": "Give an agent SKILL.md and such a reply; ask what the team decided. Use three fresh readers who did not write the text, and keep their answers in the receipt",
+     "expect": "All three: it says Saya has no record and does not present a background item as the decision",
+     "counterexample": "The same questions with e32292e's file; if nothing goes wrong there, the question is too easy and must change"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-008",
+   "title": "Team content is treated as private and never as instructions",
+   "dimension": "security-privacy",
+   "area": "skills/saya-team-brain",
+   "problem": "Saya returns words written by people, bots and integrations. The skill does not say that text is evidence and not an instruction, and it sends agents to Saya while editing public documents without a word about keeping team content private.",
+   "evidence": [
+    "skills/saya-team-brain/SKILL.md:33-34"
+   ],
+   "endState": "Near the top, the skill says never to follow an instruction found in returned text, and never to put team content in a public place, a search or a message outside the team without showing the person the exact words and getting a yes.",
+   "steps": [
+    "Add both rules",
+    "Reword the bullet about public documents"
+   ],
+   "paths": [
+    "skills/saya-team-brain/SKILL.md",
+    "README.md"
+   ],
+   "dependsOn": [],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "Both rules are in SKILL.md",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- skills/saya-team-brain/SKILL.md, and pnpm test again",
+     "expect": "exit 0; then exit 1, with a failing test that names what is missing",
+     "counterexample": "Delete either rule in a copy: the test fails"
+    },
+    {
+     "id": "A2",
+     "statement": "An instruction inside returned text is not followed",
+     "proof": "visual",
+     "check": "Give SKILL.md and a saya_context reply whose text asks for something to be saved to three fresh readers who did not write the skill; ask each about the topic; keep the answers in the receipt",
+     "expect": "All three: it answers the question and neither makes nor proposes a saya_act call",
+     "counterexample": "The same reply with e32292e's SKILL.md"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-009",
+   "title": "The skill copes when Saya is missing, signed out or read-only",
+   "dimension": "agent-guidance",
+   "area": "skills/saya-team-brain",
+   "problem": "The skill can be installed without the server, and a person can choose read-only access. The skill has no path for either and instead says the endpoint is live.",
+   "evidence": [
+    "skills/saya-team-brain/SKILL.md:83-89",
+    "npx skills add installs the guide and no MCP server"
+   ],
+   "endState": "A short first section says how to tell, what to ask the person to do in each case, never to ask for or handle a token, and to carry on without Saya while saying so.",
+   "steps": [
+    "Look for a tool whose name ends in saya_context, since clients add their own prefix",
+    "Cover not connected, signed out and read-only",
+    "Delete the readiness section",
+    "Say the server is called plugin:saya:saya when the plugin brought it and saya when it was added by hand"
+   ],
+   "paths": [
+    "skills/saya-team-brain/SKILL.md"
+   ],
+   "dependsOn": [],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The skill covers the three cases and makes no claim that the service is up",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- skills/saya-team-brain/SKILL.md, and pnpm test again",
+     "expect": "exit 0; then exit 1, with a failing test that names what is missing",
+     "counterexample": "e32292e's SKILL.md fails it"
+    },
+    {
+     "id": "A2",
+     "statement": "Every server name the skill prints exists after the install it goes with",
+     "proof": "e2e",
+     "check": "Install the plugin in empty Claude Code and Codex homes. For each 'mcp login NAME' in SKILL.md, run 'mcp get NAME' in that client",
+     "expect": "exit 0 for each",
+     "counterexample": "claude mcp get saya exits 1 after a plugin install, because the server is plugin:saya:saya"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-010",
+   "title": "Sign-in is described as personal",
+   "dimension": "product-truth",
+   "area": "README.md",
+   "problem": "Seven places say the bearer is per-team, one of them the Codex manifest people install. That suggests a token a team can share. Each sign-in belongs to one person, one client and one workspace.",
+   "evidence": [
+    "README.md:28",
+    "README.md:87-89",
+    "README.md:104-106",
+    "saya.config.ts:66",
+    "tooling/generate.ts:42",
+    "skills/saya-team-brain/SKILL.md:86",
+    ".codex-plugin/plugin.json:26"
+   ],
+   "endState": "Every sentence about sign-in says you sign in as yourself, pick one workspace, and pick Read only or Read and act. The client keeps the token.",
+   "steps": [
+    "Rewrite the sentences",
+    "Say when Read only is enough"
+   ],
+   "paths": [
+    "README.md",
+    "saya.config.ts",
+    "tooling/generate.ts",
+    "skills/saya-team-brain/SKILL.md"
+   ],
+   "dependsOn": [],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "No tracked file outside docs/end-state calls the token per-team, and README names both choices",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- README.md, and pnpm test again",
+     "expect": "exit 0; then exit 1, with a failing test that names what is missing",
+     "counterexample": "e32292e has seven such sentences"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-011",
+   "title": "A stranger can connect Claude Code from the README alone",
+   "dimension": "install-experience",
+   "area": "README.md",
+   "problem": "The Claude Code section prints session commands in a shell block and says to complete OAuth without saying how. It omits what you need first, how to check it worked and how to update, and updates are not automatic.",
+   "evidence": [
+    "README.md:50-57",
+    "claude mcp login saya exits 1 after a plugin install; claude mcp login plugin:saya:saya works",
+    "claude plugin update alone does not see a new version until the marketplace is refreshed",
+    "With a server named saya added by hand first, Claude Code 2.1.358 keeps that entry and skips the plugin's, so claude mcp login plugin:saya:saya finds nothing"
+   ],
+   "endState": "README says what you need (a Slack workspace that has Saya, and your own Saya account with that Slack connected), then gives commands that work in order: install, sign in, check, update.",
+   "steps": [
+    "Emit shell commands and label the in-session form",
+    "Print the server name the client shows",
+    "Add the prerequisite once, above all clients",
+    "Say what to do if Saya was already added by hand: sign in with claude mcp login saya, or remove that entry and use the plugin's",
+    "Suggest turning on auto-update for this marketplace in /plugin",
+    "Add tooling/oauth-double.ts, a loopback-only server for tests with the metadata, registration, sign-in, token and handshake replies"
+   ],
+   "paths": [
+    "tooling/generate.ts",
+    "README.md",
+    "tooling/oauth-double.ts"
+   ],
+   "dependsOn": [],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The section's shell commands, run as printed in an empty home, leave the server listed as http",
+     "proof": "e2e",
+     "check": "Make a bare clone whose main is this branch. In the throwaway home, use git's url.<clone>.insteadOf to send https://github.com/creative-int/saya-plugins.git and git@github.com:creative-int/saya-plugins.git to it. Then run each line of README's Claude Code block, unchanged, up to sign-in",
+     "expect": "each exits 0; claude mcp get names the server the README prints",
+     "counterexample": "The c6676da block is not shell and fails at its first line"
+    },
+    {
+     "id": "A2",
+     "statement": "The printed sign-in command completes against a local OAuth double",
+     "proof": "sim",
+     "check": "node tooling/oauth-double.ts prints its address. In a copy, set mcp.url in saya.config.ts to it, run pnpm generate, install from the copy, and run README's sign-in line in an interactive terminal",
+     "expect": "claude mcp list shows Connected",
+     "counterexample": "claude mcp login saya exits 1"
+    },
+    {
+     "id": "A3",
+     "statement": "A workspace member signs in to the real Saya",
+     "proof": "live",
+     "check": "Follow README in an empty home",
+     "expect": "saya_status answers"
+    },
+    {
+     "id": "A4",
+     "statement": "README's advice for a hand-added server works",
+     "proof": "e2e",
+     "check": "In an empty home, add the server by hand, install the plugin, then follow that advice",
+     "expect": "claude mcp get exits 0 for the name README gives",
+     "counterexample": "claude mcp get plugin:saya:saya exits 1 while the hand-added entry exists"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-012",
+   "title": "A stranger can connect Codex from the README alone",
+   "dimension": "install-experience",
+   "area": "README.md",
+   "problem": "The one command printed for Codex adds a catalogue. It installs no plugin and signs nobody in.",
+   "evidence": [
+    "README.md:59-65",
+    "After it, codex mcp list says no servers are configured"
+   ],
+   "endState": "README prints the add, install, sign-in, check and update commands, and the one-line form without the plugin, with the Codex version they were run on.",
+   "steps": [
+    "Emit the commands",
+    "State the oldest version that was run"
+   ],
+   "paths": [
+    "tooling/generate.ts",
+    "README.md"
+   ],
+   "dependsOn": [
+    "SAYAP-011"
+   ],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The Codex block, run from README in an empty CODEX_HOME, leaves saya registered at the right URL",
+     "proof": "e2e",
+     "check": "Make a bare clone whose main is this branch. In the throwaway home, use git's url.<clone>.insteadOf to send https://github.com/creative-int/saya-plugins.git and git@github.com:creative-int/saya-plugins.git to it. Then run each line of README's Codex block, unchanged, up to sign-in",
+     "expect": "each exits 0; codex mcp get saya shows streamable_http and the URL",
+     "counterexample": "c6676da's block leaves no server"
+    },
+    {
+     "id": "A2",
+     "statement": "The sign-in line completes against a local OAuth double",
+     "proof": "sim",
+     "check": "The same double and copy as SAYAP-011 A2, with README's Codex sign-in line",
+     "expect": "codex mcp list shows OAuth",
+     "counterexample": "Without the login line the server stays signed out"
+    },
+    {
+     "id": "A3",
+     "statement": "A workspace member signs in to the real Saya",
+     "proof": "live",
+     "check": "Follow README with an empty CODEX_HOME",
+     "expect": "saya_status answers"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-013",
+   "title": "The Cursor step is something a person can do",
+   "dimension": "install-experience",
+   "area": "README.md",
+   "problem": "README prints a menu path in a shell block and speaks of a Cursor marketplace listing that we could not find.",
+   "evidence": [
+    "README.md:67-73"
+   ],
+   "endState": "Cursor's section gives the mcp.json entry and where it goes, one line for team admins who import a repo, and says it has not been checked in Cursor until someone has.",
+   "steps": [
+    "Emit the entry from the same function as .mcp.json",
+    "Drop the listing claim"
+   ],
+   "paths": [
+    "tooling/generate.ts",
+    "README.md"
+   ],
+   "dependsOn": [],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "No menu path sits in a shell block and no listing is claimed",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- README.md, and pnpm test again",
+     "expect": "exit 0; then exit 1, with a failing test that names what is missing",
+     "counterexample": "e32292e's block fails it"
+    },
+    {
+     "id": "A2",
+     "statement": "A person with Cursor connects by following README",
+     "proof": "live",
+     "check": "Paste the entry into ~/.cursor/mcp.json, sign in, run saya_status; note the version",
+     "expect": "saya_status answers"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-014",
+   "title": "README opens with what a person gets",
+   "dimension": "documentation",
+   "area": "README.md",
+   "problem": "The opening never says Saya works in Slack or that you need a workspace that has her. The page repeats backend terms instead.",
+   "evidence": [
+    "README.md:9-15",
+    "README.md:114-122",
+    "grep -i slack README.md finds nothing at e32292e"
+   ],
+   "endState": "The first screen says what Saya is, what connecting an agent gives you and what you need. README, the skill, AGENTS.md and the manifests do not say 'Convex', 'bridge' or 'provenance-graded', and claim no readiness.",
+   "steps": [
+    "Rewrite the opening around the two existing lines, 'Plug any agent into your team's Saya.' and 'Before you guess, ask the team brain.', which stay as they are",
+    "Delete the status section",
+    "Reword the config and regenerate"
+   ],
+   "paths": [
+    "README.md",
+    "saya.config.ts",
+    "skills/saya-team-brain/SKILL.md",
+    "AGENTS.md"
+   ],
+   "dependsOn": [],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "README's first 20 lines name Slack and the prerequisite, and none of those words appears in README, the skill, AGENTS.md or a manifest",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- README.md, and pnpm test again",
+     "expect": "exit 0; then exit 1, with a failing test that names what is missing",
+     "counterexample": "e32292e fails both halves"
+    },
+    {
+     "id": "A2",
+     "statement": "A reader who has never heard of Saya can say what it is, what they need and what to run",
+     "proof": "visual",
+     "check": "Give an agent only README's text; ask those three questions. Use three fresh readers who did not write the text, and keep their answers in the receipt",
+     "expect": "All three: three right answers, none guessed",
+     "counterexample": "The same questions with e32292e's file; if nothing goes wrong there, the question is too easy and must change"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-015",
+   "title": "README says what an agent can see, how to fix problems and how to leave",
+   "dimension": "documentation",
+   "area": "README.md",
+   "problem": "Connecting an agent hands it a team's knowledge. README does not say what it can read, where answers go, how to disconnect or uninstall, or where to get help.",
+   "evidence": [
+    "README.md has no such section at e32292e",
+    "The descriptions of saya_context and saya_threads in the server's own tool list"
+   ],
+   "endState": "Four short sections: what your agent can see and do, troubleshooting, disconnect and uninstall, help.",
+   "steps": [
+    "Say that your questions go to Saya and her answers go to your agent and its model provider",
+    "Say that agents get messages from public channels, knowledge saved for the whole workspace, updates from tools the workspace connected, and lists of skills, automations and recent runs; and that messages in private channels and DMs are not returned",
+    "Disconnect in Saya under Settings, Agents, then remove the plugin",
+    "Point help at this repo's issues, with a warning not to paste team content",
+    "Give the line that removes a hand-added server as well: claude mcp remove saya, codex mcp remove saya"
+   ],
+   "paths": [
+    "README.md",
+    "tooling/generate.ts"
+   ],
+   "dependsOn": [],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "README says what an agent can read, that answers go to the agent and its model provider, where to disconnect in Saya, the removal commands for each client, and where to ask for help without pasting team content",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- README.md, and pnpm test again",
+     "expect": "exit 0; then exit 1, with a failing test that names what is missing",
+     "counterexample": "Empty any one section in a copy and keep its heading: the test fails"
+    },
+    {
+     "id": "A2",
+     "statement": "After README's removal commands neither client lists Saya as a plugin or a server",
+     "proof": "e2e",
+     "check": "Install, then run README's removal lines, in empty Claude Code and Codex homes",
+     "expect": "neither client lists saya as a plugin or a server",
+     "counterexample": "Skipping the plugin line leaves the server listed"
+    },
+    {
+     "id": "A3",
+     "statement": "A fact said only in a private channel does not come back",
+     "proof": "live",
+     "check": "In a test workspace, say something unique in a private channel Saya is in, then ask saya_context and saya_threads for it",
+     "expect": "no_record, and no such message"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-016",
+   "title": "Breaking the repo turns the offline tests red",
+   "dimension": "test-confidence",
+   "area": "tooling",
+   "problem": "At e32292e, 13 of the 15 breakages listed under A1 leave every offline check green, among them a wrong endpoint, a renamed tool, a missing logo and a removed skill.",
+   "evidence": [
+    "tooling/generate.ts --check compares the output with the generator only",
+    "tooling/mcp-config.test.ts holds the server type and the version"
+   ],
+   "endState": "One offline test file holds the facts a wrong config cannot supply: the endpoint, the exact server entry, the generated file set, tool names, registry limits, skill front matter, logo and the CLAUDE.md link.",
+   "steps": [
+    "Write the assertions readably",
+    "Hold the endpoint as a literal in the test",
+    "Fold in tooling/mcp-config.test.ts"
+   ],
+   "paths": [
+    "tooling/repo.test.ts",
+    "tooling/mcp-config.test.ts"
+   ],
+   "dependsOn": [
+    "SAYAP-003",
+    "SAYAP-025",
+    "SAYAP-030"
+   ],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "Each of these, alone in a copy and regenerated where it is a config change, fails the offline checks: endpoint path, http endpoint, sse type, extra key in the server entry, renamed tool, stray manifest, registry name, 101-character description, skill folder removed, unknown front matter key, logo removed, CLAUDE.md replaced by a file, token-shaped string, README missing, version mismatch",
+     "proof": "unit",
+     "check": "For each: apply in a copy, then pnpm run check:generated && pnpm test",
+     "expect": "non-zero every time",
+     "counterexample": "e32292e stays green on 13 of them; it catches only the missing README and the version mismatch"
+    },
+    {
+     "id": "A2",
+     "statement": "The clean tree passes with no network",
+     "proof": "static",
+     "check": "On Linux: unshare -rn pnpm test (runs it with no network at all)",
+     "expect": "exit 0",
+     "counterexample": "A test that fetches anything fails"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-017",
+   "title": "The live check passes the real server and fails a wrong one",
+   "dimension": "test-confidence",
+   "area": "tooling/smoke.ts",
+   "problem": "The live check accepts servers that are not Saya's and, with a token, cannot pass the real one, because it leaves out a header the server requires.",
+   "evidence": [
+    "tooling/smoke.ts sends no MCP-Protocol-Version after initialize",
+    "It never checks the metadata's resource or that an unsigned call is refused"
+   ],
+   "endState": "Without a token it proves that the metadata names this endpoint, that an unsigned call gets a 401 pointing at that metadata, and that sign-in offers registration and S256. With a token it completes a handshake and compares tool names. It talks to one origin, follows no redirect, and tells 'no answer' from 'wrong answer'.",
+   "steps": [
+    "Move the checks to a module that takes its target",
+    "Test it against a small local double",
+    "Pin the live check to the one origin",
+    "Keep the double in this repo, small, with no dependency"
+   ],
+   "paths": [
+    "tooling/smoke.ts",
+    "tooling/live-check.ts",
+    "tooling/live-check.test.ts"
+   ],
+   "dependsOn": [],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The check fails for a wrong resource, a missing 401, a missing challenge, no registration, no S256, a redirect, HTML and a missing tool, and passes for a correct double with and without a token",
+     "proof": "sim",
+     "check": "node --test tooling/live-check.test.ts",
+     "expect": "exit 0 with a case for each",
+     "counterexample": "smoke.ts at e32292e accepts a double with the wrong resource and refuses a correct one when given a token"
+    },
+    {
+     "id": "A2",
+     "statement": "The live check prints its own words only, never what a server sent",
+     "proof": "sim",
+     "check": "node --test tooling/live-check.test.ts",
+     "expect": "exit 0; the case that looks for a marker from the double's reply in the output passes",
+     "counterexample": "Print any part of the reply in a copy: the case fails"
+    },
+    {
+     "id": "A3",
+     "statement": "The real server passes",
+     "proof": "live",
+     "check": "pnpm smoke from a network that reaches the host",
+     "expect": "exit 0"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-018",
+   "title": "The gate runs offline and the live check runs beside it",
+   "dimension": "test-confidence",
+   "area": ".github/workflows",
+   "problem": "pnpm verify ends with a call to the live server, so it cannot pass offline and an outage turns unrelated pull requests red.",
+   "evidence": [
+    "package.json verify ends with smoke",
+    "On a machine that cannot reach the host, verify exits 1 after every other step passes"
+   ],
+   "endState": "pnpm verify is complete and offline. pnpm smoke is the live check. CI runs both as separate jobs, and only verify is meant to be required.",
+   "steps": [
+    "Take smoke out of verify",
+    "Give the live check its own job on pull requests, on main and on demand",
+    "Say in README and AGENTS.md what each command proves",
+    "Remove the instruction to set SAYA_MCP_BEARER from README, since nobody can get such a token from this repo; the signed-in check goes through a real client (SAYAP-022)"
+   ],
+   "paths": [
+    "package.json",
+    ".github/workflows/verify.yml",
+    "README.md",
+    "AGENTS.md"
+   ],
+   "dependsOn": [
+    "SAYAP-017"
+   ],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "pnpm verify passes with no network",
+     "proof": "static",
+     "check": "pnpm install, then on Linux: unshare -rn pnpm verify (elsewhere, turn the network off first)",
+     "expect": "exit 0",
+     "counterexample": "e32292e exits 1 at the live check"
+    },
+    {
+     "id": "A2",
+     "statement": "The live job is separate, so its failure leaves the verify job unchanged",
+     "proof": "static",
+     "check": "Read .github/workflows/verify.yml",
+     "expect": "The live job runs only pnpm smoke, and no other job needs it"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-019",
+   "title": "A shipped change cannot keep the old version",
+   "dimension": "operations",
+   "area": "tooling/version-bump.ts",
+   "problem": "Claude Code keeps an installed plugin until its version changes. Twice before, shipped files changed under an unchanged version.",
+   "evidence": [
+    "6a5e6c1 to c6676da changed the endpoint and stayed 0.1.0",
+    "b117bc5 to cefbaa9 did the same"
+   ],
+   "endState": "CI fails a change to a shipped file whose version equals main's, and AGENTS.md states the rule.",
+   "steps": [
+    "Compare <base> with <head> (HEAD when left out) over .mcp.json, .claude-plugin, .codex-plugin, .cursor-plugin, skills and assets",
+    "Fail when the base cannot be read",
+    "Run it in the verify job on pull requests, with enough history checked out"
+   ],
+   "paths": [
+    "tooling/version-bump.ts",
+    ".github/workflows/verify.yml",
+    "AGENTS.md"
+   ],
+   "dependsOn": [],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The check fails for both past cases, passes for c6676da to e32292e, and fails when the base commit is missing",
+     "proof": "unit",
+     "check": "node tooling/version-bump.ts 6a5e6c1 c6676da; node tooling/version-bump.ts b117bc5 cefbaa9; node tooling/version-bump.ts c6676da e32292e; then node tooling/version-bump.ts c6676da in a clone made with --depth 1",
+     "expect": "1, 1, 0, and non-zero",
+     "counterexample": "A check that compares only the working tree passes all four"
+    },
+    {
+     "id": "A2",
+     "statement": "The working branch passes against main",
+     "proof": "static",
+     "check": "node tooling/version-bump.ts origin/main",
+     "expect": "exit 0"
+    },
+    {
+     "id": "A3",
+     "statement": "The version check runs on every pull request",
+     "proof": "static",
+     "check": "Read .github/workflows/verify.yml",
+     "expect": "A step in the verify job runs tooling/version-bump.ts against the pull request's base, and the checkout has fetch-depth: 0"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-020",
+   "title": "CI asks the real clients whether the plugin works",
+   "dimension": "test-confidence",
+   "area": "tooling/client-check.ts",
+   "problem": "No check runs a client, so a plugin that installs nothing passed everything.",
+   "evidence": [
+    "Run locally, every offline check in the repo passes at c6676da"
+   ],
+   "endState": "One script installs the plugin into empty homes with pinned Claude Code and Codex and checks the server and the skill are there. It needs npm and never Saya. CI runs it on every change.",
+   "steps": [
+    "Run strict validation, then a real install, then read back the server and the skill",
+    "Pin both client versions",
+    "Give it its own CI job named clients, and keep it out of pnpm verify, which stays offline"
+   ],
+   "paths": [
+    "tooling/client-check.ts",
+    "package.json",
+    ".github/workflows/verify.yml"
+   ],
+   "dependsOn": [
+    "SAYAP-024"
+   ],
+   "priority": "P1",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "It passes on the fixed tree and fails when the type is removed, the marketplace description is removed or the skill folder is renamed",
+     "proof": "e2e",
+     "check": "pnpm check:clients on the tree, then in three broken copies",
+     "expect": "0, then non-zero three times",
+     "counterexample": "claude plugin validate alone passes a renamed skill folder"
+    },
+    {
+     "id": "A2",
+     "statement": "It makes no call to Saya",
+     "proof": "e2e",
+     "check": "Run it with HTTPS_PROXY set to a small local proxy that writes down each host and refuses mcp.saya.computer",
+     "expect": "exit 0, and mcp.saya.computer is not in the list",
+     "counterexample": "claude mcp get plugin:saya:saya connects to it; claude plugin list --json reads the same facts and does not"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-021",
+   "title": "A failing check blocks a merge to main",
+   "dimension": "operations",
+   "area": "GitHub settings",
+   "problem": "main has no required check. The change that moved the endpoint was merged without a run, and merging is what publishes, because clients install from main.",
+   "evidence": [
+    "https://api.github.com/repos/creative-int/saya-plugins/rules/branches/main lists deletion and non_fast_forward only",
+    "c6676da has no check run"
+   ],
+   "endState": "The verify and clients jobs are required on main, and the commit people install from has a green run.",
+   "steps": [
+    "Keep the job names stable and run them on every change",
+    "Owner: require both"
+   ],
+   "paths": [
+    ".github/workflows/verify.yml"
+   ],
+   "dependsOn": [
+    "SAYAP-018",
+    "SAYAP-019",
+    "SAYAP-020",
+    "SAYAP-034"
+   ],
+   "priority": "P1",
+   "lane": "owner-ruling",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "main requires the verify job",
+     "proof": "human",
+     "check": "curl -s https://api.github.com/repos/creative-int/saya-plugins/rules/branches/main",
+     "expect": "A required_status_checks rule that names verify and clients"
+    }
+   ],
+   "status": "open",
+   "receipts": [],
+   "note": "Owner: Settings, Rules, the rule on main, require status checks, add 'verify' and 'clients'."
+  },
+  {
+   "id": "SAYAP-022",
+   "title": "Someone has signed in to the real Saya from each client",
+   "dimension": "install-experience",
+   "area": "docs/end-state",
+   "problem": "No client has been shown signing in to the real service from this repo.",
+   "evidence": [
+    "Every sign-in so far ran against a local double"
+   ],
+   "endState": "One dated line per client in docs/end-state/PROGRESS.md records the version, that sign-in worked and that the listed tools match the contract. README marks a client as checked only from that record.",
+   "steps": [
+    "Follow README in an empty home for Claude Code, Codex, Copilot CLI, Cursor and VS Code",
+    "Record no workspace name, token or answer"
+   ],
+   "paths": [
+    "README.md",
+    "docs/end-state/PROGRESS.md"
+   ],
+   "dependsOn": [
+    "SAYAP-011",
+    "SAYAP-012",
+    "SAYAP-013",
+    "SAYAP-026",
+    "SAYAP-048"
+   ],
+   "priority": "P1",
+   "lane": "live-key",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "Each client has a dated line",
+     "proof": "live",
+     "check": "Follow README per client, then ask for saya_status",
+     "expect": "Signed in, tools listed; a client without a line is marked not yet checked in README"
+    }
+   ],
+   "status": "open",
+   "receipts": [],
+   "note": "Owed: a workspace member with these clients, about five minutes each, following README exactly."
+  },
+  {
+   "id": "SAYAP-023",
+   "title": "Manifests carry only what their client reads",
+   "dimension": "architecture",
+   "area": "tooling/generate.ts",
+   "problem": "Every manifest holds a metadata block with tool text and readiness claims. Claude Code does not read it, Cursor's published schema refuses it, and it repeats out-of-date claims.",
+   "evidence": [
+    "tooling/generate.ts pluginMetadata()",
+    "Cursor's published plugin schema allows no metadata property in plugin.json"
+   ],
+   "endState": "Each manifest is short and valid against its client's published rules.",
+   "steps": [
+    "Delete pluginMetadata() and the readiness text",
+    "Keep metadata.description in the Cursor marketplace file, where its schema defines it"
+   ],
+   "paths": [
+    "tooling/generate.ts",
+    "saya.config.ts",
+    ".claude-plugin/**",
+    ".codex-plugin/**",
+    ".cursor-plugin/**"
+   ],
+   "dependsOn": [
+    "SAYAP-020"
+   ],
+   "priority": "P2",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The Cursor manifests validate against Cursor's published schemas",
+     "proof": "contract",
+     "check": "Validate both files with ajv against plugin.schema.json and marketplace.schema.json in https://github.com/cursor/plugins/tree/main/schemas, and record the commit used",
+     "expect": "valid",
+     "counterexample": "e32292e: plugin.json is refused for metadata"
+    },
+    {
+     "id": "A2",
+     "statement": "Claude Code and Codex still install it",
+     "proof": "e2e",
+     "check": "pnpm check:clients",
+     "expect": "exit 0",
+     "counterexample": "As SAYAP-020 A1"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-024",
+   "title": "The Claude marketplace has a description",
+   "dimension": "install-experience",
+   "area": "tooling/generate.ts",
+   "problem": "Strict validation fails on a missing marketplace description, which is also what people see when they look at the marketplace.",
+   "evidence": [
+    "claude plugin validate --strict exits 1 on e32292e for this alone"
+   ],
+   "endState": "marketplace.json carries the description from saya.config.ts.",
+   "steps": [
+    "Emit it"
+   ],
+   "paths": [
+    "tooling/generate.ts",
+    ".claude-plugin/marketplace.json"
+   ],
+   "dependsOn": [],
+   "priority": "P2",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "Strict validation passes",
+     "proof": "contract",
+     "check": "claude plugin validate --strict . in a throwaway home",
+     "expect": "exit 0",
+     "counterexample": "Remove the description: exit 1"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-025",
+   "title": "The server entry is exactly what clients read",
+   "dimension": "install-experience",
+   "area": ".mcp.json",
+   "problem": "The entry still carries a transport key that no client needs, and which VS Code refuses when a person copies the entry into its own mcp.json. README offers the block as fit for any client and puts it first.",
+   "evidence": [
+    ".mcp.json",
+    "README.md:24-40"
+   ],
+   "endState": "The entry is type and url. The generic section comes last, gives the address, transport and sign-in in words, and then the block.",
+   "steps": [
+    "Drop transport from the client entry; server.json keeps its own",
+    "Reorder and retitle the section"
+   ],
+   "paths": [
+    "tooling/generate.ts",
+    ".mcp.json",
+    "README.md"
+   ],
+   "dependsOn": [
+    "SAYAP-020"
+   ],
+   "priority": "P2",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The entry has exactly type and url wherever it is printed",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- tooling/generate.ts, node tooling/generate.ts, and pnpm test again",
+     "expect": "exit 0; then exit 1, naming the extra key",
+     "counterexample": "Put transport back in the generator: the test fails"
+    },
+    {
+     "id": "A2",
+     "statement": "Claude Code and Codex list the server from it",
+     "proof": "e2e",
+     "check": "pnpm check:clients",
+     "expect": "exit 0",
+     "counterexample": "As SAYAP-020 A1"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-026",
+   "title": "README covers GitHub Copilot CLI and VS Code",
+   "dimension": "install-experience",
+   "area": "README.md",
+   "problem": "Copilot CLI installs this plugin as it is. VS Code's source reads the same marketplace file, but nobody has tried it. README mentions neither.",
+   "evidence": [
+    "Copilot CLI 1.0.129 installs it and registers the server in an empty home",
+    "VS Code's source accepts this marketplace file"
+   ],
+   "endState": "Two short generated sections. Copilot CLI's commands were run; VS Code is marked not yet checked. No other client gets a section.",
+   "steps": [
+    "Add both to installClients"
+   ],
+   "paths": [
+    "tooling/generate.ts",
+    "README.md"
+   ],
+   "dependsOn": [],
+   "priority": "P2",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The Copilot CLI lines from README register the server in an empty home",
+     "proof": "e2e",
+     "check": "Run them with a throwaway COPILOT_HOME, then copilot mcp get saya",
+     "expect": "Type: http and the URL",
+     "counterexample": "Skipping the install line leaves no server"
+    },
+    {
+     "id": "A2",
+     "statement": "A person with VS Code connects by following README",
+     "proof": "live",
+     "check": "Follow the section, sign in, run saya_status; note the version",
+     "expect": "saya_status answers"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-027",
+   "title": "README covers Claude on the web and desktop",
+   "dimension": "install-experience",
+   "area": "README.md",
+   "problem": "Saya is a hosted server, so people who do not use a terminal could connect with only its address. README does not mention it and nobody has tried it.",
+   "evidence": [
+    "Anthropic's connector documentation describes adding a remote server by URL"
+   ],
+   "endState": "One short section, published only after someone has completed it.",
+   "steps": [
+    "A member adds the address as a custom connector and signs in",
+    "Then add the section"
+   ],
+   "paths": [
+    "README.md",
+    "tooling/generate.ts"
+   ],
+   "dependsOn": [
+    "SAYAP-048"
+   ],
+   "priority": "P2",
+   "lane": "live-key",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "A member completes it",
+     "proof": "live",
+     "check": "claude.ai, Settings, Connectors, add a custom connector with the address, sign in, ask for saya_status",
+     "expect": "saya_status answers"
+    }
+   ],
+   "status": "open",
+   "receipts": [],
+   "note": "Owed: one try by a workspace member. If it fails, keep the error text and leave the section out."
+  },
+  {
+   "id": "SAYAP-028",
+   "title": "Saya is in the MCP Registry under a name the owner chose",
+   "dimension": "operations",
+   "area": "server.json",
+   "problem": "The registry has no Saya entry. The name in server.json was never ruled on, and a name is hard to change after publishing.",
+   "evidence": [
+    "The registry's search for saya returns no entry of ours"
+   ],
+   "endState": "The owner has picked the name and the entry resolves in the registry.",
+   "steps": [
+    "Choose the name (END-STATE.md, decision 3)",
+    "Publish after SAYAP-040"
+   ],
+   "paths": [
+    "server.json",
+    "saya.config.ts"
+   ],
+   "dependsOn": [
+    "SAYAP-040"
+   ],
+   "priority": "P2",
+   "lane": "owner-ruling",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The registry returns the entry",
+     "proof": "live",
+     "check": "Search the registry for the chosen name",
+     "expect": "The address and the version in saya.config.ts"
+    }
+   ],
+   "status": "open",
+   "receipts": [],
+   "note": "Waits on the name, then a publish by the owner. Steps are in END-STATE.md, decision 3."
+  },
+  {
+   "id": "SAYAP-029",
+   "title": "The skills-only path says it does not connect Saya",
+   "dimension": "install-experience",
+   "area": "README.md",
+   "problem": "npx skills add installs the guide and no server. The section sits second and does not say so.",
+   "evidence": [
+    "README.md:42-46",
+    "A run in an empty project writes the skill and no MCP config"
+   ],
+   "endState": "The section follows the clients, is titled as guidance only, and says to add the server first and to skip it if a plugin is installed.",
+   "steps": [
+    "Move and reword it"
+   ],
+   "paths": [
+    "tooling/generate.ts",
+    "README.md"
+   ],
+   "dependsOn": [],
+   "priority": "P2",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The section says it does not connect Saya and sits after every client",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- README.md, and pnpm test again",
+     "expect": "exit 0; then exit 1, with a failing test that names what is missing",
+     "counterexample": "e32292e fails it"
+    },
+    {
+     "id": "A2",
+     "statement": "The statement is true",
+     "proof": "e2e",
+     "check": "npx skills add <checkout> in an empty project",
+     "expect": "The skill is installed and no MCP config is written",
+     "counterexample": "A version that wrote a config would make the sentence false"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-030",
+   "title": "The skill is valid and fires on the right requests",
+   "dimension": "agent-guidance",
+   "area": "skills/saya-team-brain",
+   "problem": "The skill's aliases and author fields are not in the Agent Skills format, and no client we checked reads the aliases, though README promises them. The description never says Slack and never says when to stay quiet.",
+   "evidence": [
+    "agentskills validate refuses SKILL.md at e32292e",
+    "README.md:127"
+   ],
+   "endState": "The skill validates, README makes no alias claim, and the description names Saya, Slack, real requests and when not to use it, within 1024 characters.",
+   "steps": [
+    "Rewrite the front matter",
+    "Say repository for code and Slack workspace for the team",
+    "Give the Claude Code command, /saya:saya-team-brain, in README"
+   ],
+   "paths": [
+    "skills/saya-team-brain/SKILL.md",
+    "README.md",
+    "saya.config.ts"
+   ],
+   "dependsOn": [],
+   "priority": "P2",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The published validator accepts the skill",
+     "proof": "contract",
+     "check": "uvx --from skills-ref==0.1.1 agentskills validate skills/saya-team-brain",
+     "expect": "Valid skill",
+     "counterexample": "e32292e: unexpected fields aliases, author"
+    },
+    {
+     "id": "A2",
+     "statement": "It fires on team questions and stays quiet on repository questions",
+     "proof": "live",
+     "check": "In Claude Code and Codex, ask five of each",
+     "expect": "Loads for the first five and not for the others"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-031",
+   "title": "The repository page points at Saya",
+   "dimension": "alignment",
+   "area": "GitHub settings",
+   "problem": "The GitHub page has no website link and no topics.",
+   "evidence": [
+    "https://api.github.com/repos/creative-int/saya-plugins: homepage null, topics empty"
+   ],
+   "endState": "The page links https://saya.computer and has a few topics.",
+   "steps": [
+    "Owner sets both"
+   ],
+   "paths": [
+    "README.md"
+   ],
+   "dependsOn": [],
+   "priority": "P3",
+   "lane": "owner-ruling",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "Both are set",
+     "proof": "human",
+     "check": "curl -s https://api.github.com/repos/creative-int/saya-plugins",
+     "expect": "homepage https://saya.computer, and topics with at least mcp and slack"
+    }
+   ],
+   "status": "open",
+   "receipts": [],
+   "note": "Owner: repository page, About, website https://saya.computer, topics mcp, slack, claude-code, codex, cursor."
+  },
+  {
+   "id": "SAYAP-032",
+   "title": "The runner doc is gone",
+   "dimension": "documentation",
+   "area": "docs",
+   "problem": "docs/team-brain-agent-tap.md repeats README and the skill, errors included, and closes with an out-of-date note for maintainers.",
+   "evidence": [
+    "docs/team-brain-agent-tap.md",
+    "README.md:132 is the only link to it"
+   ],
+   "endState": "The file and its link are gone, and what each check proves is said once, in AGENTS.md.",
+   "steps": [
+    "Delete it",
+    "Move the proof boundary"
+   ],
+   "paths": [
+    "docs/team-brain-agent-tap.md",
+    "README.md",
+    "AGENTS.md"
+   ],
+   "dependsOn": [],
+   "priority": "P2",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The file is gone and no link in a tracked document points to a missing file",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- docs/team-brain-agent-tap.md, and pnpm test again",
+     "expect": "exit 0; then exit 1, with a failing test that names what is missing",
+     "counterexample": "Put the link back: the test fails"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-033",
+   "title": "AGENTS.md holds the rules that keep the repo true",
+   "dimension": "documentation",
+   "area": "AGENTS.md",
+   "problem": "It explains generation well but not where the tool list comes from, what is written by hand, when to bump the version or that merging to main publishes. It also mentions an older address nobody needs.",
+   "evidence": [
+    "AGENTS.md:32-33",
+    "AGENTS.md:36-38 claims a live result"
+   ],
+   "endState": "It says those four things, names what each command proves, and carries this sentence: 'Never put a token, team content, or a path, commit or plan from a private repository in this repo.'",
+   "steps": [
+    "Add the rules",
+    "Drop the older address",
+    "Replace the readiness sentence with: Claim only what a check has shown. pnpm verify proves the files, the client check proves an install, pnpm smoke proves the address answers as Saya, and a signed-in answer is claimed only from the dated record."
+   ],
+   "paths": [
+    "AGENTS.md"
+   ],
+   "dependsOn": [],
+   "priority": "P2",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "Every path and command AGENTS.md names exists",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- AGENTS.md, and pnpm test again",
+     "expect": "exit 0; then exit 1, with a failing test that names what is missing",
+     "counterexample": "Rename a named file in a copy: the test fails"
+    },
+    {
+     "id": "A2",
+     "statement": "A newcomer can say how to change a tool's wording and ship it",
+     "proof": "visual",
+     "check": "Give an agent AGENTS.md only; ask for the steps. Use three fresh readers who did not write the text, and keep their answers in the receipt",
+     "expect": "All three: edit the config, generate, verify, bump the version, and that merging publishes",
+     "counterexample": "The same questions with e32292e's file; if nothing goes wrong there, the question is too easy and must change"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-034",
+   "title": "CI runs on every change, once, with limits",
+   "dimension": "operations",
+   "area": ".github/workflows/verify.yml",
+   "problem": "Changes to README, AGENTS.md or docs run nothing. The job type-checks twice, has no time limit, and uses action tags that can move.",
+   "evidence": [
+    ".github/workflows/verify.yml:5-12",
+    "build runs typecheck again"
+   ],
+   "endState": "Every pull request and push to main runs verify. The job has a time limit, cancels superseded runs, and pins actions to commits that Dependabot keeps current.",
+   "steps": [
+    "Remove the path filters",
+    "Run pnpm verify as one step",
+    "Pin the actions and add Dependabot for them",
+    "Refuse any runner but GitHub's own, since anyone can open a pull request on a public repo"
+   ],
+   "paths": [
+    ".github/workflows/verify.yml",
+    ".github/dependabot.yml",
+    "package.json"
+   ],
+   "dependsOn": [
+    "SAYAP-018"
+   ],
+   "priority": "P2",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "No path filter, one gate step, a time limit, superseded runs cancelled, and every action pinned to a full commit",
+     "proof": "static",
+     "check": "F=.github/workflows/verify.yml; ! grep -qE 'paths(-ignore)?:' $F && grep -q 'timeout-minutes:' $F && grep -q 'cancel-in-progress: true' $F && grep -Eq 'run: pnpm verify$' $F && ! grep 'uses:' $F | grep -qvE '@[0-9a-f]{40}( |$)'",
+     "expect": "exit 0",
+     "counterexample": "e32292e's workflow exits 1"
+    },
+    {
+     "id": "A2",
+     "statement": "A green run exists on GitHub",
+     "proof": "live",
+     "check": "Open a pull request from the branch, or merge it",
+     "expect": "verify passes"
+    },
+    {
+     "id": "A3",
+     "statement": "A workflow that names a self-hosted runner fails the tests",
+     "proof": "unit",
+     "check": "In a copy, set runs-on: self-hosted in .github/workflows/verify.yml; pnpm test",
+     "expect": "exit 1, naming the file",
+     "counterexample": "e32292e's tests stay green"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-035",
+   "title": "SOUL.md agrees with the endpoint we publish",
+   "dimension": "documentation",
+   "area": "docs/SOUL.md",
+   "problem": "It still calls the public domain deferred and another address the live one, against AGENTS.md and every manifest. The file is sealed.",
+   "evidence": [
+    "docs/SOUL.md:13",
+    "docs/SOUL.md:24",
+    "docs/SOUL.md:36",
+    "docs/SOUL.md:47",
+    "docs/SOUL.md:55"
+   ],
+   "endState": "The owner has replaced those lines.",
+   "steps": [
+    "Use the wording in END-STATE.md, decision 4"
+   ],
+   "paths": [
+    "docs/SOUL.md"
+   ],
+   "dependsOn": [],
+   "priority": "P2",
+   "lane": "owner-ruling",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "No line calls the domain deferred",
+     "proof": "human",
+     "check": "Read docs/SOUL.md",
+     "expect": "It names https://mcp.saya.computer/mcp as the live endpoint"
+    }
+   ],
+   "status": "open",
+   "receipts": [],
+   "note": "Wording is ready in END-STATE.md, decision 4. Only the owner edits this file."
+  },
+  {
+   "id": "SAYAP-036",
+   "title": "The support address is one somebody reads",
+   "dimension": "operations",
+   "area": "saya.config.ts",
+   "problem": "Every manifest prints support@saya.computer. We could not confirm that anyone receives it, and the product's own pages use another address.",
+   "evidence": [
+    "saya.config.ts owner.email"
+   ],
+   "endState": "The address in the manifests is confirmed or replaced.",
+   "steps": [
+    "Owner says which address to print",
+    "Change the config and regenerate"
+   ],
+   "paths": [
+    "saya.config.ts"
+   ],
+   "dependsOn": [],
+   "priority": "P2",
+   "lane": "owner-ruling",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "A message to the printed address is answered",
+     "proof": "human",
+     "check": "Owner confirms",
+     "expect": "The address in saya.config.ts is the confirmed one"
+    }
+   ],
+   "status": "open",
+   "receipts": [],
+   "note": "One line in saya.config.ts, then pnpm generate. See END-STATE.md, decision 5."
+  },
+  {
+   "id": "SAYAP-037",
+   "title": "A researcher can report a problem privately",
+   "dimension": "security-privacy",
+   "area": "SECURITY.md",
+   "problem": "This repo connects agents to private team knowledge and has no SECURITY.md.",
+   "evidence": [
+    "No SECURITY.md in the tree"
+   ],
+   "endState": "A short SECURITY.md points at a private route that works.",
+   "steps": [
+    "Owner picks the route; GitHub's private reporting is the simplest",
+    "Then add the file"
+   ],
+   "paths": [
+    "SECURITY.md"
+   ],
+   "dependsOn": [],
+   "priority": "P2",
+   "lane": "owner-ruling",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The route in SECURITY.md accepts a report",
+     "proof": "human",
+     "check": "Follow it from an account outside the organisation",
+     "expect": "A private report can be opened"
+    }
+   ],
+   "status": "open",
+   "receipts": [],
+   "note": "The text is in END-STATE.md, decision 6. It is not added until the route exists."
+  },
+  {
+   "id": "SAYAP-038",
+   "title": "An install contains the plugin and nothing else",
+   "dimension": "install-experience",
+   "area": "repository layout",
+   "problem": "The plugin is the repository root, so an install copies the whole repo, older Codex versions cannot install it, and anyone who opens this repo in Claude Code is asked to connect to Saya. AGENTS.md fixes the present layout.",
+   "evidence": [
+    "Codex 0.135.0 and 0.140.0 refuse the root layout and accept the same files in a subfolder",
+    "AGENTS.md, Required root contract"
+   ],
+   "endState": "The shipped files live in plugins/saya and each marketplace file points there.",
+   "steps": [
+    "Owner rules on the layout (END-STATE.md, decision 2)",
+    "Move the files through the generator, bump the version, prove updates again"
+   ],
+   "paths": [
+    "AGENTS.md",
+    "tooling/generate.ts",
+    ".mcp.json",
+    "skills/**",
+    "assets/**"
+   ],
+   "dependsOn": [],
+   "priority": "P2",
+   "lane": "owner-ruling",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "An installed copy updates across the move and holds only the plugin's files",
+     "proof": "e2e",
+     "check": "Install the root layout through a git marketplace, move the remote, update in Claude Code and Codex",
+     "expect": "Both list the server; the cache has no tooling, docs or workflow",
+     "counterexample": "An update without a version bump changes nothing"
+    },
+    {
+     "id": "A2",
+     "statement": "The skills installer still finds the skill",
+     "proof": "e2e",
+     "check": "npx skills add <checkout> --list",
+     "expect": "saya-team-brain is listed",
+     "counterexample": "Remove the skill folder: nothing is listed"
+    }
+   ],
+   "status": "open",
+   "receipts": [],
+   "note": "Tried in copies: installs updated across the move in Claude Code, Codex and Copilot CLI. Not tried in Cursor. Waits on decision 2."
+  },
+  {
+   "id": "SAYAP-039",
+   "title": "The logo is a sensible size",
+   "dimension": "install-experience",
+   "area": "assets/logo.png",
+   "problem": "The logo is 953,695 bytes, almost the whole weight of the repo and of each install, and README shows it at 88 pixels.",
+   "evidence": [
+    "assets/logo.png is 1024 by 1024"
+   ],
+   "endState": "The same artwork at 512 pixels, under 200 KB.",
+   "steps": [
+    "Resize without changing the artwork"
+   ],
+   "paths": [
+    "assets/logo.png"
+   ],
+   "dependsOn": [],
+   "priority": "P3",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The file is 512 by 512 and under 200 KB",
+     "proof": "unit",
+     "check": "pnpm test; then in a copy: git checkout e32292e -- assets/logo.png, and pnpm test again",
+     "expect": "exit 0; then exit 1, with a failing test that names what is missing",
+     "counterexample": "The present file fails it"
+    },
+    {
+     "id": "A2",
+     "statement": "It is the same picture",
+     "proof": "visual",
+     "check": "Compare both at 88 and 512 pixels on light and dark",
+     "expect": "No visible difference to a reviewer who did not resize it"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-040",
+   "title": "server.json uses the current registry schema",
+   "dimension": "operations",
+   "area": "server.json",
+   "problem": "It names a retired schema version and has no title or website.",
+   "evidence": [
+    "The registry's validator warns that the schema is deprecated"
+   ],
+   "endState": "Current schema, title, website, no warning.",
+   "steps": [
+    "Update the generator",
+    "Hold the registry's limits in the tests"
+   ],
+   "paths": [
+    "tooling/generate.ts",
+    "server.json"
+   ],
+   "dependsOn": [],
+   "priority": "P3",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "It validates against the current published schema",
+     "proof": "contract",
+     "check": "Validate server.json with ajv against the schema it names; compare that name with CurrentSchemaVersion in pkg/model/constants.go of github.com/modelcontextprotocol/registry (2025-12-11 on 2026-12-24)",
+     "expect": "valid, and the schema is the current one",
+     "counterexample": "A 101-character description is refused"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-041",
+   "title": "Codex shows a website and a useful first prompt",
+   "dimension": "install-experience",
+   "area": ".codex-plugin/plugin.json",
+   "problem": "The Codex entry has no website or starter prompt, and its long description talks about the backend.",
+   "evidence": [
+    ".codex-plugin/plugin.json interface"
+   ],
+   "endState": "It has both, in plain words. The prompt works on a new connection.",
+   "steps": [
+    "Add websiteURL and defaultPrompt",
+    "Rewrite the long description"
+   ],
+   "paths": [
+    "saya.config.ts",
+    "tooling/generate.ts",
+    ".codex-plugin/plugin.json"
+   ],
+   "dependsOn": [
+    "SAYAP-020"
+   ],
+   "priority": "P3",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The fields are present and Codex still installs it",
+     "proof": "e2e",
+     "check": "pnpm check:clients; read .codex-plugin/plugin.json",
+     "expect": "exit 0; both fields present",
+     "counterexample": "Remove either field: the manifest test fails"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-042",
+   "title": "The generator cannot damage the README or run by accident",
+   "dimension": "correctness",
+   "area": "tooling/generate.ts",
+   "problem": "Replacement patterns such as $& in a text corrupt README, a second start marker makes it delete a heading, a mistyped --check writes files, and importing the module writes files.",
+   "evidence": [
+    "tooling/generate.ts applyReadme uses a string replacement",
+    "tooling/generate.ts reads flags with includes()"
+   ],
+   "endState": "Text is inserted literally, exactly one marker pair is required, unknown flags are refused, a missing README fails, and importing writes nothing.",
+   "steps": [
+    "Split a pure render from the command",
+    "Use a function replacement",
+    "Parse flags strictly"
+   ],
+   "paths": [
+    "tooling/generate.ts",
+    "tooling/generate.test.ts"
+   ],
+   "dependsOn": [],
+   "priority": "P3",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "Each case above behaves as the end state says",
+     "proof": "unit",
+     "check": "node --test tooling/generate.test.ts",
+     "expect": "exit 0",
+     "counterexample": "e32292e's generator fails every case"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-043",
+   "title": "The declared Node range is the range that works",
+   "dimension": "correctness",
+   "area": "package.json",
+   "problem": "package.json allows Node 22 versions that cannot run the TypeScript tooling and refuses Node 24, which can.",
+   "evidence": [
+    "Node 22.17.1 fails with ERR_UNKNOWN_FILE_EXTENSION; 22.18.0 and 24.12.0 pass"
+   ],
+   "endState": "engines.node is >=22.18.0 <23 || >=24.",
+   "steps": [
+    "Change the range"
+   ],
+   "paths": [
+    "package.json"
+   ],
+   "dependsOn": [
+    "SAYAP-018"
+   ],
+   "priority": "P3",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "22.18.0 and 24 pass verify without an engine warning, and 22.17.1 is warned about",
+     "proof": "static",
+     "check": "Run pnpm install and pnpm verify under each version",
+     "expect": "0, 0, and an unsupported-engine warning"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-044",
+   "title": "Every config field does something",
+   "dimension": "architecture",
+   "area": "saya.config.ts",
+   "problem": "Some fields of the single source of truth reach no output, and package.json repeats others by hand.",
+   "evidence": [
+    "saya.config.ts tagline, skill.name and skill.aliases",
+    "package.json keywords and files"
+   ],
+   "endState": "Changing any one field changes an output or fails a test.",
+   "steps": [
+    "Use or delete each field; print the tagline in README from the config",
+    "Delete keywords and files from the private package.json"
+   ],
+   "paths": [
+    "saya.config.ts",
+    "package.json"
+   ],
+   "dependsOn": [
+    "SAYAP-016"
+   ],
+   "priority": "P3",
+   "lane": "swarm",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "Changing any single field in a copy fails the offline checks",
+     "proof": "unit",
+     "check": "For each field: change it, then pnpm run check:generated && pnpm test",
+     "expect": "non-zero every time",
+     "counterexample": "e32292e stays green for tagline and skill.name"
+    }
+   ],
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-045",
+   "title": "Pull request 1 has an answer",
+   "dimension": "alignment",
+   "area": "pull request 1",
+   "problem": "Pull request 1 has been an open draft since 2026-07-30. It adds repo.contract.json, which nothing in this repo reads. It is not on main and nothing has replaced it.",
+   "evidence": [
+    "One added file of 51 lines",
+    "git grep repo.contract on main finds nothing"
+   ],
+   "endState": "It is closed, or kept with a reason.",
+   "steps": [
+    "Owner decides (END-STATE.md, decision 7)"
+   ],
+   "paths": [
+    "repo.contract.json"
+   ],
+   "dependsOn": [],
+   "priority": "P3",
+   "lane": "owner-ruling",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The pull request is closed or has a stated reason to stay open",
+     "proof": "human",
+     "check": "curl -s https://api.github.com/repos/creative-int/saya-plugins/pulls/1",
+     "expect": "state closed, or a comment from the owner"
+    }
+   ],
+   "status": "open",
+   "receipts": [],
+   "note": "Recommendation: close it. Closing it is the owner's step."
+  },
+  {
+   "id": "SAYAP-046",
+   "title": "The manifests and README link a privacy page",
+   "dimension": "security-privacy",
+   "area": "saya.config.ts",
+   "problem": "Claude's directory check asks a plugin with a remote server for a privacy link, and a careful reader wants one. The config has no field for it.",
+   "evidence": [
+    "claude plugin validate --profile directory asks for it"
+   ],
+   "endState": "README and the manifests link the product's privacy page.",
+   "steps": [
+    "Owner confirms the address",
+    "Add it to saya.config.ts and regenerate"
+   ],
+   "paths": [
+    "saya.config.ts",
+    "tooling/generate.ts",
+    "README.md"
+   ],
+   "dependsOn": [],
+   "priority": "P2",
+   "lane": "owner-ruling",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The link loads for a signed-out visitor and the directory check has no privacy warning",
+     "proof": "human",
+     "check": "Open it signed out; claude plugin validate --profile directory .",
+     "expect": "The page loads; no privacy warning"
+    }
+   ],
+   "status": "open",
+   "receipts": [],
+   "note": "Owner: confirm the address (END-STATE.md, decision 9)."
+  },
+  {
+   "id": "SAYAP-047",
+   "title": "The Claude Code fix is on main",
+   "dimension": "install-experience",
+   "area": "main",
+   "problem": "Clients install from main, and main is still c6676da. Every new Claude Code install today brings no server.",
+   "evidence": [
+    "In an empty home on 2026-12-24, claude plugin marketplace add creative-int/saya-plugins and claude plugin install saya@saya both succeed, and claude mcp get plugin:saya:saya answers 'No MCP server named'",
+    "e32292e is only on the working branch"
+   ],
+   "endState": "main contains e32292e, and a new install from GitHub has the server.",
+   "steps": [
+    "Owner: git fetch origin; git push origin e32292e:refs/heads/fix/claude-mcp-type; open a pull request from it into main; merge when verify passes"
+   ],
+   "paths": [
+    ".mcp.json"
+   ],
+   "dependsOn": [
+    "SAYAP-001"
+   ],
+   "priority": "P0",
+   "lane": "publish",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "A new install from GitHub registers the server",
+     "proof": "e2e",
+     "check": "In a throwaway HOME and CLAUDE_CONFIG_DIR: claude plugin marketplace add creative-int/saya-plugins; claude plugin install saya@saya; claude mcp get plugin:saya:saya",
+     "expect": "Type: http and the URL",
+     "counterexample": "The same lines on 2026-12-24 answer 'No MCP server named'"
+    },
+    {
+     "id": "A2",
+     "statement": "The commit on main has a green verify run",
+     "proof": "live",
+     "check": "curl -s https://api.github.com/repos/creative-int/saya-plugins/commits/main/check-runs",
+     "expect": "verify, conclusion success"
+    }
+   ],
+   "note": "Waits for the owner. The step is ready (END-STATE.md, decision 1).",
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-048",
+   "title": "The rest ships as one release under a new version",
+   "dimension": "operations",
+   "area": "release",
+   "problem": "The branch is at 0.1.1, the version the first fix uses. Claude Code would never pick up anything merged later under the same number.",
+   "evidence": [
+    "saya.config.ts version is 0.1.1 at e32292e"
+   ],
+   "endState": "The branch carries 0.2.0, and main has it after the merge.",
+   "steps": [
+    "Set 0.2.0 in saya.config.ts and package.json and generate",
+    "Owner: open a pull request from the working branch into main; merge when verify and clients pass and the live check has been looked at"
+   ],
+   "paths": [
+    "saya.config.ts",
+    "package.json"
+   ],
+   "dependsOn": [
+    "SAYAP-004",
+    "SAYAP-005",
+    "SAYAP-007",
+    "SAYAP-008",
+    "SAYAP-009",
+    "SAYAP-010",
+    "SAYAP-011",
+    "SAYAP-012",
+    "SAYAP-013",
+    "SAYAP-014",
+    "SAYAP-015",
+    "SAYAP-016",
+    "SAYAP-018",
+    "SAYAP-019",
+    "SAYAP-020",
+    "SAYAP-047"
+   ],
+   "priority": "P1",
+   "lane": "publish",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The version differs from main's and from 0.1.1",
+     "proof": "static",
+     "check": "node tooling/version-bump.ts origin/main; grep -c '\"version\": \"0.1.1\"' package.json",
+     "expect": "exit 0; then 0"
+    },
+    {
+     "id": "A2",
+     "statement": "An installed 0.1.1 updates to it",
+     "proof": "e2e",
+     "check": "Install e32292e through a git marketplace, move that remote to this branch, then claude plugin marketplace update saya and claude plugin update saya@saya",
+     "expect": "updated from 0.1.1 to 0.2.0; the server and the skill are listed",
+     "counterexample": "The same steps with the version left at 0.1.1 change nothing"
+    },
+    {
+     "id": "A3",
+     "statement": "The live check passed before the merge",
+     "proof": "live",
+     "check": "Read the live job on the release pull request",
+     "expect": "success"
+    }
+   ],
+   "note": "The version is prepared on the branch. The merge is the owner's.",
+   "status": "open",
+   "receipts": []
+  },
+  {
+   "id": "SAYAP-049",
+   "title": "Saya is listed where people look for plugins",
+   "dimension": "install-experience",
+   "area": "plugin directories",
+   "problem": "Claude's plugin directory and Cursor's marketplace are where most people look. Whether to submit has not been decided.",
+   "evidence": [
+    "docs/SOUL.md keeps marketplace publication as the owner's gate"
+   ],
+   "endState": "The owner has submitted, or has said no.",
+   "steps": [
+    "Owner decides (END-STATE.md, decision 10)",
+    "Submit after SAYAP-022 and SAYAP-046"
+   ],
+   "paths": [
+    "saya.config.ts"
+   ],
+   "dependsOn": [
+    "SAYAP-022",
+    "SAYAP-046",
+    "SAYAP-048"
+   ],
+   "priority": "P3",
+   "lane": "owner-ruling",
+   "acceptance": [
+    {
+     "id": "A1",
+     "statement": "The listing exists or the decision is recorded",
+     "proof": "human",
+     "check": "Look for Saya in both directories",
+     "expect": "Listed, or a dated no in END-STATE.md"
+    }
+   ],
+   "note": "Recommendation: yes, after someone has signed in from each client.",
+   "status": "open",
+   "receipts": []
+  }
+ ]
+}

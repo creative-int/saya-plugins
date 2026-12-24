@@ -1,0 +1,277 @@
+{
+ "commit": "e32292e99e7db2cdd3e400ee79f5cafbcde093c2",
+ "entries": [
+  {
+   "glob": "README.md",
+   "reader": "contract, guidance, claude-install, other-clients",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-002",
+    "SAYAP-003",
+    "SAYAP-004",
+    "SAYAP-008",
+    "SAYAP-010",
+    "SAYAP-011",
+    "SAYAP-012",
+    "SAYAP-013",
+    "SAYAP-014",
+    "SAYAP-015",
+    "SAYAP-018",
+    "SAYAP-022",
+    "SAYAP-025",
+    "SAYAP-026",
+    "SAYAP-027",
+    "SAYAP-029",
+    "SAYAP-030",
+    "SAYAP-031",
+    "SAYAP-032",
+    "SAYAP-046"
+   ]
+  },
+  {
+   "glob": "AGENTS.md",
+   "reader": "guards, guidance",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-014",
+    "SAYAP-018",
+    "SAYAP-019",
+    "SAYAP-032",
+    "SAYAP-033",
+    "SAYAP-038"
+   ]
+  },
+  {
+   "glob": "CLAUDE.md",
+   "reader": "guards",
+   "depth": "full",
+   "verdict": "clean",
+   "note": "A link to AGENTS.md"
+  },
+  {
+   "glob": "LICENSE",
+   "reader": "maintainer",
+   "depth": "full",
+   "verdict": "clean"
+  },
+  {
+   "glob": "docs/SOUL.md",
+   "reader": "guidance, contract",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-035"
+   ]
+  },
+  {
+   "glob": "docs/team-brain-agent-tap.md",
+   "reader": "guidance, contract",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-032"
+   ]
+  },
+  {
+   "glob": "skills/saya-team-brain/SKILL.md",
+   "reader": "guidance, contract",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-002",
+    "SAYAP-004",
+    "SAYAP-005",
+    "SAYAP-007",
+    "SAYAP-008",
+    "SAYAP-009",
+    "SAYAP-010",
+    "SAYAP-014",
+    "SAYAP-030",
+    "SAYAP-038"
+   ]
+  },
+  {
+   "glob": "saya.config.ts",
+   "reader": "contract, guards",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-001",
+    "SAYAP-002",
+    "SAYAP-003",
+    "SAYAP-004",
+    "SAYAP-010",
+    "SAYAP-014",
+    "SAYAP-023",
+    "SAYAP-028",
+    "SAYAP-030",
+    "SAYAP-036",
+    "SAYAP-041",
+    "SAYAP-044",
+    "SAYAP-046",
+    "SAYAP-048",
+    "SAYAP-049"
+   ]
+  },
+  {
+   "glob": "tooling/generate.ts",
+   "reader": "guards",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-001",
+    "SAYAP-003",
+    "SAYAP-004",
+    "SAYAP-010",
+    "SAYAP-011",
+    "SAYAP-012",
+    "SAYAP-013",
+    "SAYAP-015",
+    "SAYAP-023",
+    "SAYAP-024",
+    "SAYAP-025",
+    "SAYAP-026",
+    "SAYAP-027",
+    "SAYAP-029",
+    "SAYAP-038",
+    "SAYAP-040",
+    "SAYAP-041",
+    "SAYAP-042",
+    "SAYAP-046"
+   ]
+  },
+  {
+   "glob": "tooling/smoke.ts",
+   "reader": "guards, contract",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-017"
+   ]
+  },
+  {
+   "glob": "tooling/mcp-config.test.ts",
+   "reader": "guards",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-001",
+    "SAYAP-016"
+   ]
+  },
+  {
+   "glob": "package.json",
+   "reader": "guards, history",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-018",
+    "SAYAP-020",
+    "SAYAP-034",
+    "SAYAP-043",
+    "SAYAP-044",
+    "SAYAP-048"
+   ]
+  },
+  {
+   "glob": "tsconfig.json",
+   "reader": "guards",
+   "depth": "full",
+   "verdict": "clean"
+  },
+  {
+   "glob": "pnpm-lock.yaml",
+   "reader": "guards",
+   "depth": "full",
+   "verdict": "clean"
+  },
+  {
+   "glob": ".nvmrc",
+   "reader": "guards",
+   "depth": "full",
+   "verdict": "clean"
+  },
+  {
+   "glob": ".gitignore",
+   "reader": "guards",
+   "depth": "full",
+   "verdict": "clean"
+  },
+  {
+   "glob": ".github/workflows/verify.yml",
+   "reader": "guards",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-018",
+    "SAYAP-019",
+    "SAYAP-020",
+    "SAYAP-021",
+    "SAYAP-034"
+   ]
+  },
+  {
+   "glob": ".mcp.json",
+   "reader": "claude-install, other-clients",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-001",
+    "SAYAP-025",
+    "SAYAP-038",
+    "SAYAP-047"
+   ]
+  },
+  {
+   "glob": "server.json",
+   "reader": "other-clients",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-028",
+    "SAYAP-040"
+   ]
+  },
+  {
+   "glob": ".claude-plugin/*",
+   "reader": "claude-install",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-023",
+    "SAYAP-024"
+   ]
+  },
+  {
+   "glob": ".codex-plugin/*",
+   "reader": "other-clients",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-023",
+    "SAYAP-041"
+   ]
+  },
+  {
+   "glob": ".cursor-plugin/*",
+   "reader": "other-clients, claude-install",
+   "depth": "full",
+   "verdict": "items",
+   "items": [
+    "SAYAP-023"
+   ]
+  },
+  {
+   "glob": "assets/logo.png",
+   "reader": "guidance",
+   "depth": "binary",
+   "verdict": "items",
+   "items": [
+    "SAYAP-038",
+    "SAYAP-039"
+   ]
+  }
+ ]
+}
