@@ -1,0 +1,157 @@
+/**
+ * Holds the generator: it fills the README exactly, refuses what it does not
+ * understand, and a mistake writes nothing.
+ */
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import {
+	cpSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test, type TestContext } from "node:test";
+import { pathToFileURL } from "node:url";
+import { saya } from "../saya.config.ts";
+import { render } from "./render.ts";
+
+const ROOT = join(import.meta.dirname, "..");
+const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
+
+const readme = read("README.md");
+const outputs = render(saya, readme);
+
+/** A throwaway copy of everything the generator reads and writes. */
+function copyRepo(t: TestContext): string {
+	const copy = mkdtempSync(join(tmpdir(), "saya-plugins-"));
+	t.after(() => rmSync(copy, { recursive: true }));
+	for (const path of [
+		"package.json",
+		"saya.config.ts",
+		"tooling",
+		...Object.keys(outputs),
+	]) {
+		cpSync(join(ROOT, path), join(copy, path), { recursive: true });
+	}
+	return copy;
+}
+
+function node(...args: string[]) {
+	const { status, stdout, stderr } = spawnSync(process.execPath, args, {
+		encoding: "utf8",
+	});
+	return { status, text: stdout + stderr };
+}
+
+const generate = (copy: string, ...flags: string[]) =>
+	node(join(copy, "tooling/generate.ts"), ...flags);
+
+test("text is inserted as written, also when it looks like a replacement pattern", () => {
+	const name = "$& $1 $` $' $$";
+	const next = render({ ...saya, name }, readme)["README.md"];
+	assert.ok(next?.includes(`/plugin install ${name}@${name}\n`));
+	assert.equal(next?.length, readme.length + 2 * (name.length - 4));
+});
+
+test("each README block needs its two markers once and in order", () => {
+	for (const id of ["INSTALL"]) {
+		const start = `<!-- AUTO-GENERATED:${id} START -->`;
+		const end = `<!-- AUTO-GENERATED:${id} END -->`;
+		const broken = {
+			"no start": readme.replace(start, ""),
+			"no end": readme.replace(end, ""),
+			"two starts": `${start}\n\n${readme}`,
+			"two ends": `${readme}\n${end}\n`,
+			"end first": readme
+				.replace(start, "\0")
+				.replace(end, start)
+				.replace("\0", end),
+		};
+		for (const [name, text] of Object.entries(broken)) {
+			assert.throws(
+				() => render(saya, text),
+				new RegExp(`README.*${id}`),
+				`${id}: ${name}`,
+			);
+		}
+	}
+});
+
+test("a flag it does not know is refused with usage, and nothing is written", (t) => {
+	const copy = copyRepo(t);
+	writeFileSync(join(copy, ".mcp.json"), "stale");
+	for (const flag of ["--chek", "check", "--check=false", "--"]) {
+		const { status, text } = generate(copy, flag);
+		assert.notEqual(status, 0, flag);
+		assert.match(text, /Unknown argument.*[\s\S]*Usage: pnpm generate/);
+		assert.equal(readFileSync(join(copy, ".mcp.json"), "utf8"), "stale", flag);
+	}
+});
+
+test("a README it cannot fill is an error, and nothing is written", (t) => {
+	const copy = copyRepo(t);
+	writeFileSync(join(copy, ".mcp.json"), "stale");
+	const damaged = `${readme}\n<!-- AUTO-GENERATED:INSTALL START -->\n`;
+
+	writeFileSync(join(copy, "README.md"), damaged);
+	assert.equal(generate(copy).status, 1);
+	assert.equal(readFileSync(join(copy, "README.md"), "utf8"), damaged);
+
+	rmSync(join(copy, "README.md"));
+	const { status, text } = generate(copy);
+	assert.equal(status, 1);
+	assert.match(text, /README\.md is missing/);
+	assert.equal(readFileSync(join(copy, ".mcp.json"), "utf8"), "stale");
+});
+
+test("importing the generator or its renderer writes nothing", (t) => {
+	const copy = copyRepo(t);
+	writeFileSync(join(copy, ".mcp.json"), "stale");
+	for (const module of ["generate.ts", "render.ts"]) {
+		const url = pathToFileURL(join(copy, "tooling", module)).href;
+		assert.deepEqual(node("--eval", `import(${JSON.stringify(url)})`), {
+			status: 0,
+			text: "",
+		});
+	}
+	assert.equal(readFileSync(join(copy, ".mcp.json"), "utf8"), "stale");
+});
+
+test("it also runs when started through a symlink", (t) => {
+	const copy = copyRepo(t);
+	const link = join(copy, "link");
+	symlinkSync(copy, link);
+	assert.equal(
+		generate(link, "--check").text,
+		"generated files are up to date.\n",
+	);
+});
+
+test("--check names every stale and leftover file; generate repairs the stale ones", (t) => {
+	const copy = copyRepo(t);
+	assert.equal(generate(copy, "--check").status, 0);
+
+	const leftover = ".cursor-plugin/old.json";
+	const stale = Object.keys(outputs).filter((path) => path !== "README.md");
+	for (const path of stale) writeFileSync(join(copy, path), "stale");
+	rmSync(join(copy, ".codex-plugin"), { recursive: true });
+	writeFileSync(join(copy, "README.md"), readme.replace("### Codex", "stale"));
+	writeFileSync(join(copy, leftover), "{}");
+
+	const { status, text } = generate(copy, "--check");
+	assert.equal(status, 1);
+	for (const path of ["README.md", ...stale])
+		assert.ok(text.includes(`stale: ${path}`), path);
+	assert.ok(text.includes(`leftover: ${leftover}`));
+
+	assert.equal(generate(copy).status, 0);
+	rmSync(join(copy, leftover));
+	assert.equal(
+		generate(copy, "--check").text,
+		"generated files are up to date.\n",
+	);
+});
