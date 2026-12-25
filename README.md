@@ -19,6 +19,9 @@
 
 ---
 
+> **Signing in:** until the next release of Saya's server, signing in may be
+> refused. You can install the plugin now; its tools answer only after a sign-in.
+
 ## Install
 
 <!-- AUTO-GENERATED:INSTALL START -->
@@ -113,11 +116,13 @@ in repo files.
 
 ## Status / readiness
 
-The deployed endpoint is live on prod at
-`https://mcp.saya.computer/mcp`. Production OAuth and
-workspace membership are required; authenticated `saya_context` queries return
-real, trust-graded team knowledge from Saya's Convex brain. `saya_act` is the
-approval-first `save_memory` path, and `saya_status` reports live bridge health.
+The endpoint is `https://mcp.saya.computer/mcp`. It needs browser OAuth and
+workspace membership. Until the next release of Saya's server, signing in may
+be refused, and no tool answers without it.
+
+After a sign-in, `saya_context` returns trust-graded team knowledge, `saya_act`
+is the approval-first `save_memory` path, and `saya_status` reports the bridge's
+health.
 
 ## Included skill
 

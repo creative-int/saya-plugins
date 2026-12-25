@@ -108,7 +108,7 @@ export const saya: SayaConfig = {
 	],
 	readiness: {
 		status:
-			"Live prod: the MCP origin serves the real Convex-backed team brain. Authenticated saya_context queries return trust-graded workspace knowledge; saya_act is approval-first save_memory; saya_status reports live bridge health. It is served at the mcp.saya.computer custom domain.",
+			"The MCP origin is mcp.saya.computer. Until the next release of Saya's server, signing in may be refused, and the tools answer only after a sign-in. After it, saya_context returns trust-graded workspace knowledge, saya_act saves approved team memory, and saya_status reports the bridge's health.",
 	},
 	skill: {
 		name: "saya-team-brain",

@@ -34,8 +34,9 @@ needs a manifest, add the manifest builder to the `files` map. Regenerate.
 
 Positioning is **inbound MCP, not a skill pack**. Keep `saya-team-brain` as usage
 guidance; the MCP endpoint is the product surface. Keep readiness claims honest:
-`mcp.saya.computer/mcp` is live and returns real Convex-backed, trust-graded
-team knowledge for authenticated workspace members.
+`mcp.saya.computer/mcp` may refuse sign-ins until the next release of Saya's
+server. Take that sentence out of `README.md`, `saya.config.ts`, the skill and
+this file once a real client has signed in, and not before.
 
 CLAUDE.md is a symlink to this file.
 
