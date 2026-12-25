@@ -53,7 +53,7 @@ export const installClients = [
 		id: "claude-code",
 		label: "Claude Code",
 		blurb:
-			"Add the marketplace, install the Saya plugin, then complete browser OAuth before the first team-brain query.",
+			"Add the marketplace, install the Saya plugin, then complete browser OAuth before the first team-brain query. If you already have it, run `claude plugin update saya@saya` once: Claude Code doesn't update it by itself.",
 		steps: [
 			`/plugin marketplace add ${slug()}`,
 			`/plugin install ${saya.name}@${saya.name}`,

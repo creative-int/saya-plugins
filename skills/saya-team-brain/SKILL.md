@@ -84,8 +84,9 @@ team brain.
 
 The MCP endpoint is `https://mcp.saya.computer/mcp`. Access uses per-team OAuth
 bearer auth plus workspace membership. Until the next release of Saya's server,
-signing in may be refused. If it is, say that Saya couldn't be reached and go on
-without her; never answer as if she had.
+signing in may be refused. If it is, or the Saya tools are missing, say that you
+couldn't sign in to Saya and go on without her; never answer as if she had
+replied.
 
 After a sign-in, `saya_context` returns trust-graded team knowledge,
 `saya_status` reports the bridge's health, and `saya_act` is the approval-first

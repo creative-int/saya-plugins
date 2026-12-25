@@ -52,7 +52,7 @@ npx skills add creative-int/saya-plugins
 
 ### Claude Code
 
-Add the marketplace, install the Saya plugin, then complete browser OAuth before the first team-brain query.
+Add the marketplace, install the Saya plugin, then complete browser OAuth before the first team-brain query. If you already have it, run `claude plugin update saya@saya` once: Claude Code doesn't update it by itself.
 
 ```sh
 /plugin marketplace add creative-int/saya-plugins

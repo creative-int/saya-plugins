@@ -63,7 +63,7 @@ export const saya: SayaConfig = {
 	shortDescription:
 		"Connect agents to Saya's live, trust-graded team brain over remote MCP.",
 	longDescription:
-		"Saya lets an external agent ask the team brain before it guesses. The production MCP exposes a deliberately small live surface: `saya_context` returns workspace-scoped, provenance- and trust-graded team knowledge from Saya's Convex brain; `saya_act` provides the approval-first `save_memory` action path; and `saya_status` reports live MCP and Convex health. Access is per-team OAuth bearer auth plus workspace membership. The MCP origin is `https://mcp.saya.computer/mcp`.",
+		"Saya lets an external agent ask the team brain before it guesses. The production MCP exposes a deliberately small live surface: `saya_context` returns workspace-scoped, provenance- and trust-graded team knowledge from Saya's Convex brain; `saya_act` provides the approval-first `save_memory` action path; and `saya_status` reports live MCP and Convex health. Access is per-team OAuth bearer auth plus workspace membership; until the next release of Saya's server, signing in may be refused. The MCP origin is `https://mcp.saya.computer/mcp`.",
 	homepage: "https://saya.computer",
 	repository: "https://github.com/creative-int/saya-plugins",
 	license: "MIT",

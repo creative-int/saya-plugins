@@ -36,7 +36,8 @@ Positioning is **inbound MCP, not a skill pack**. Keep `saya-team-brain` as usag
 guidance; the MCP endpoint is the product surface. Keep readiness claims honest:
 `mcp.saya.computer/mcp` may refuse sign-ins until the next release of Saya's
 server. Take that sentence out of `README.md`, `saya.config.ts`, the skill and
-this file once a real client has signed in, and not before.
+this file once a real client has signed in, and not before. Raise the version
+with it: an installed plugin keeps its copy until the version changes.
 
 CLAUDE.md is a symlink to this file.
 
