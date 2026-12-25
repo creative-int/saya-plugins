@@ -11,7 +11,8 @@ https://mcp.saya.computer/mcp
 
 1. Add the MCP server from `.mcp.json` or install the generated client plugin.
 2. Complete the client's browser OAuth flow for the workspace that owns the Saya
-   brain. Do not paste or commit bearer tokens.
+   brain. Do not paste or commit bearer tokens. Until the next release of Saya's
+   server, signing in may be refused.
 3. Call `saya_status` to confirm tool availability, auth posture, and live bridge
    health.
 4. Call `saya_context` with a focused team-memory question, for example:

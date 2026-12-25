@@ -40,16 +40,7 @@ export const installClients = [
 		label: "Any MCP client (.mcp.json)",
 		blurb:
 			"Add Saya as a Streamable HTTP MCP server at the live origin. When your client prompts, complete browser OAuth for your team; the per-team bearer belongs in the client credential store, never in this repo.",
-		steps: [
-			json({
-				mcpServers: {
-					[saya.mcp.id]: {
-						url: saya.mcp.url,
-						transport: saya.mcp.transport,
-					},
-				},
-			}).trim(),
-		],
+		steps: [mcpServersJson().trim()],
 	},
 	{
 		id: "skills",
@@ -62,7 +53,7 @@ export const installClients = [
 		id: "claude-code",
 		label: "Claude Code",
 		blurb:
-			"Add the marketplace, install the Saya plugin, then complete browser OAuth before the first team-brain query.",
+			"Add the marketplace, install the Saya plugin, then complete browser OAuth before the first team-brain query. If you already have it, run `claude plugin update saya@saya` once: Claude Code doesn't update it by itself.",
 		steps: [
 			`/plugin marketplace add ${slug()}`,
 			`/plugin install ${saya.name}@${saya.name}`,
@@ -88,6 +79,19 @@ function slug() {
 	return saya.repository.replace("https://github.com/", "");
 }
 
+/** The client config, for `.mcp.json` and the README block alike. */
+function mcpServersJson() {
+	return json({
+		mcpServers: {
+			[saya.mcp.id]: {
+				type: saya.mcp.type,
+				url: saya.mcp.url,
+				transport: saya.mcp.transport,
+			},
+		},
+	});
+}
+
 function toolSummary() {
 	return saya.tools.map((tool) => ({
 		name: tool.name,
@@ -110,14 +114,7 @@ function pluginMetadata() {
 }
 
 const files: Record<string, string> = {
-	".mcp.json": json({
-		mcpServers: {
-			[saya.mcp.id]: {
-				url: saya.mcp.url,
-				transport: saya.mcp.transport,
-			},
-		},
-	}),
+	".mcp.json": mcpServersJson(),
 
 	".claude-plugin/plugin.json": json({
 		name: saya.name,

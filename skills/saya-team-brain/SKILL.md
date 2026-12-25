@@ -82,8 +82,12 @@ team brain.
 
 ## Auth and readiness honesty
 
-The deployed MCP endpoint is live at
-`https://mcp.saya.computer/mcp`. Access uses per-team OAuth
-bearer auth plus workspace membership. Authenticated `saya_context` queries
-return real trust-graded team knowledge from Saya's Convex brain; `saya_status`
-reports live bridge health; `saya_act` is the approval-first memory save path.
+The MCP endpoint is `https://mcp.saya.computer/mcp`. Access uses per-team OAuth
+bearer auth plus workspace membership. Until the next release of Saya's server,
+signing in may be refused. If it is, or the Saya tools are missing, say that you
+couldn't sign in to Saya and go on without her; never answer as if she had
+replied.
+
+After a sign-in, `saya_context` returns trust-graded team knowledge,
+`saya_status` reports the bridge's health, and `saya_act` is the approval-first
+memory save path.

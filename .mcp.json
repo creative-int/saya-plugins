@@ -1,6 +1,7 @@
 {
 	"mcpServers": {
 		"saya": {
+			"type": "http",
 			"url": "https://mcp.saya.computer/mcp",
 			"transport": "streamable-http"
 		}

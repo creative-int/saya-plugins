@@ -1,6 +1,6 @@
 {
 	"name": "@creative-int/saya-plugins",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"private": true,
 	"appRepoProfile": "distribution-plugin",
 	"creativeInt": {
@@ -41,9 +41,10 @@
 		"check:generated": "node tooling/generate.ts --check",
 		"typecheck": "tsc --noEmit",
 		"build": "pnpm run typecheck",
+		"test": "node --test \"tooling/**/*.test.ts\"",
 		"help": "node tooling/generate.ts --help && node tooling/smoke.ts --help",
 		"smoke": "node tooling/smoke.ts",
-		"verify": "pnpm run check:generated && pnpm run typecheck && pnpm run build && pnpm run help && pnpm run smoke"
+		"verify": "pnpm run check:generated && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run help && pnpm run smoke"
 	},
 	"devDependencies": {
 		"@types/node": "^22.15.0",

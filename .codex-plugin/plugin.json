@@ -1,6 +1,6 @@
 {
 	"name": "saya",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Connect agents to Saya's live, trust-graded team brain over remote MCP.",
 	"author": {
 		"name": "creative-int",
@@ -23,7 +23,7 @@
 	"interface": {
 		"displayName": "Saya",
 		"shortDescription": "Connect agents to Saya's live, trust-graded team brain over remote MCP.",
-		"longDescription": "Saya lets an external agent ask the team brain before it guesses. The production MCP exposes a deliberately small live surface: `saya_context` returns workspace-scoped, provenance- and trust-graded team knowledge from Saya's Convex brain; `saya_act` provides the approval-first `save_memory` action path; and `saya_status` reports live MCP and Convex health. Access is per-team OAuth bearer auth plus workspace membership. The MCP origin is `https://mcp.saya.computer/mcp`.",
+		"longDescription": "Saya lets an external agent ask the team brain before it guesses. The production MCP exposes a deliberately small live surface: `saya_context` returns workspace-scoped, provenance- and trust-graded team knowledge from Saya's Convex brain; `saya_act` provides the approval-first `save_memory` action path; and `saya_status` reports live MCP and Convex health. Access is per-team OAuth bearer auth plus workspace membership; until the next release of Saya's server, signing in may be refused. The MCP origin is `https://mcp.saya.computer/mcp`.",
 		"developerName": "creative-int",
 		"category": "Productivity",
 		"logo": "./assets/logo.png",
@@ -50,7 +50,7 @@
 				"saya.act",
 				"saya.status"
 			],
-			"readiness": "Live prod: the MCP origin serves the real Convex-backed team brain. Authenticated saya_context queries return trust-graded workspace knowledge; saya_act is approval-first save_memory; saya_status reports live bridge health. It is served at the mcp.saya.computer custom domain.",
+			"readiness": "The MCP origin is mcp.saya.computer. Until the next release of Saya's server, signing in may be refused, and the tools answer only after a sign-in. After it, saya_context returns trust-graded workspace knowledge, saya_act saves approved team memory, and saya_status reports the bridge's health.",
 			"mcp": {
 				"id": "saya",
 				"url": "https://mcp.saya.computer/mcp",

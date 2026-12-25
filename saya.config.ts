@@ -33,6 +33,8 @@ export interface SayaConfig {
 		id: string;
 		/** Remote Streamable HTTP MCP endpoint. */
 		url: string;
+		/** Client config `type`. Claude Code drops a URL entry that has none. */
+		type: "http";
 		transport: "streamable-http";
 	};
 	/** Reverse-DNS name for the official MCP Registry server.json. */
@@ -56,12 +58,12 @@ export interface SayaConfig {
 export const saya: SayaConfig = {
 	name: "saya",
 	displayName: "Saya",
-	version: "0.1.0",
+	version: "0.1.1",
 	tagline: "Before you guess, ask the team brain.",
 	shortDescription:
 		"Connect agents to Saya's live, trust-graded team brain over remote MCP.",
 	longDescription:
-		"Saya lets an external agent ask the team brain before it guesses. The production MCP exposes a deliberately small live surface: `saya_context` returns workspace-scoped, provenance- and trust-graded team knowledge from Saya's Convex brain; `saya_act` provides the approval-first `save_memory` action path; and `saya_status` reports live MCP and Convex health. Access is per-team OAuth bearer auth plus workspace membership. The MCP origin is `https://mcp.saya.computer/mcp`.",
+		"Saya lets an external agent ask the team brain before it guesses. The production MCP exposes a deliberately small live surface: `saya_context` returns workspace-scoped, provenance- and trust-graded team knowledge from Saya's Convex brain; `saya_act` provides the approval-first `save_memory` action path; and `saya_status` reports live MCP and Convex health. Access is per-team OAuth bearer auth plus workspace membership; until the next release of Saya's server, signing in may be refused. The MCP origin is `https://mcp.saya.computer/mcp`.",
 	homepage: "https://saya.computer",
 	repository: "https://github.com/creative-int/saya-plugins",
 	license: "MIT",
@@ -80,6 +82,7 @@ export const saya: SayaConfig = {
 	mcp: {
 		id: "saya",
 		url: "https://mcp.saya.computer/mcp",
+		type: "http",
 		transport: "streamable-http",
 	},
 	registryName: "io.github.creative-int/saya",
@@ -105,7 +108,7 @@ export const saya: SayaConfig = {
 	],
 	readiness: {
 		status:
-			"Live prod: the MCP origin serves the real Convex-backed team brain. Authenticated saya_context queries return trust-graded workspace knowledge; saya_act is approval-first save_memory; saya_status reports live bridge health. It is served at the mcp.saya.computer custom domain.",
+			"The MCP origin is mcp.saya.computer. Until the next release of Saya's server, signing in may be refused, and the tools answer only after a sign-in. After it, saya_context returns trust-graded workspace knowledge, saya_act saves approved team memory, and saya_status reports the bridge's health.",
 	},
 	skill: {
 		name: "saya-team-brain",
